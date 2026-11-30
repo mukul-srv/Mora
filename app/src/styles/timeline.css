@@ -1,0 +1,79 @@
+/* ============ Timeline page ============ */
+.m-timeline {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+}
+
+.m-timeline-sub {
+  font-family: var(--mora-font-serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--mora-ink-3);
+  margin: 0 0 40px;
+  line-height: 1.5;
+}
+
+.m-timeline-empty {
+  font-family: var(--mora-font-serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--mora-ink-3);
+  margin: 16px 0 0;
+  line-height: 1.6;
+}
+
+.m-timeline-period {
+  margin-bottom: 52px;
+}
+
+.m-timeline-header {
+  margin-bottom: 16px;
+}
+
+.m-timeline-month {
+  font-family: var(--mora-font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: var(--mora-ink);
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.m-timeline-meta {
+  font-size: 12px;
+  color: var(--mora-ink-3);
+  margin: 0 0 6px;
+  letter-spacing: 0.01em;
+}
+
+.m-timeline-insight {
+  font-family: var(--mora-font-serif);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--mora-ink-2);
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.m-timeline-period .m-rule {
+  margin: 16px 0 20px;
+}
+
+.m-timeline-more {
+  font-size: 12px;
+  color: var(--mora-ink-3);
+  margin: 14px 0 0;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 768px) {
+  .m-timeline {
+    padding: 0;
+  }
+
+  .m-timeline-period {
+    margin-bottom: 40px;
+  }
+}

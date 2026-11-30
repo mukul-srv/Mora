@@ -1,0 +1,10 @@
+{
+  "appId": "com.mora.app",
+  "appName": "Mora",
+  "webDir": "../app/dist",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

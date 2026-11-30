@@ -1,0 +1,97 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules/
+app/node_modules/
+
+# Build output
+dist/
+build/
+dist-ssr/
+app/dist/
+app/.vite/
+.vite/
+app/src/design-kit
+# Graphify / generated output
+graphify-out/
+app/graphify-out/
+.graphify_analysis.json
+.graphify_python
+.graphify_detect.json
+S
+# Docs output
+app/docs/
+docs/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Editor / IDE
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Cache
+.cache/
+.temp/
+.tmp/
+.eslintcache
+
+# Optional lockfiles (uncomment if you are not standardizing on one package manager)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+next_instructions.md
+
+# Mobile / Capacitor build artifacts
+# Ignore mobile-level node_modules and lockfiles (node_modules already covered above)
+mobile/node_modules/
+
+# Capacitor Android generated files and build output
+mobile/android/
+mobile/android/**/build/
+mobile/android/.gradle/
+mobile/android/gradle/
+mobile/android/local.properties
+mobile/android/gradlew
+mobile/android/gradlew.bat
+mobile/android/*.keystore
+mobile/android/captures/
+mobile/android/.idea/
+mobile/android/**/*.iml
+
+# Android app-specific generated assets from Capacitor
+mobile/android/app/src/main/assets/public
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+
+# iOS (if added by Capacitor)
+mobile/ios/
+
+# Capacitor plugins / extras
+mobile/capacitor-cordova-android-plugins/

@@ -1,0 +1,473 @@
+@import url("../design-kit/tokens.css");
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(rgba(30, 26, 20, 0.012) 1px, transparent 1px) 0 0 / 3px 3px,
+    var(--mora-paper);
+  color: var(--mora-ink);
+  font-family: var(--mora-font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--mora-ember-wash);
+  color: var(--mora-ink);
+}
+
+.mora {
+  min-height: 100%;
+  color: var(--mora-ink);
+  font-family: var(--mora-font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mora a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mora :focus:not(:focus-visible) {
+  outline: none;
+}
+
+.mora :focus-visible {
+  outline: 2px solid var(--mora-indigo);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.m-shell {
+  background: var(--mora-paper);
+  color: var(--mora-ink);
+}
+
+.m-main {
+  border-left: 1px solid var(--mora-rule-soft);
+}
+
+.m-content {
+  max-width: 1200px;
+  padding: 36px 56px 80px;
+}
+
+.m-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 20px 24px;
+  background: var(--mora-paper-deep);
+}
+
+.m-brand {
+  font-family: var(--mora-font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--mora-ink);
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding-left: 4px;
+  margin-bottom: 28px;
+}
+
+.m-brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mora-ember);
+  margin-top: 12px;
+}
+
+.m-capture-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--mora-vellum);
+  color: var(--mora-ink);
+  border: 1px solid var(--mora-rule);
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--mora-font-serif);
+  font-style: italic;
+  transition: background 200ms cubic-bezier(.32, .72, .28, 1);
+}
+
+.m-capture-cta i {
+  color: var(--mora-ember);
+  font-style: normal;
+  font-size: 16px;
+}
+
+.m-capture-cta:hover {
+  background: var(--mora-vellum-2);
+}
+
+.m-capture-ack {
+  margin-top: 10px;
+  color: var(--mora-ink-3);
+  font-family: var(--mora-font-serif);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.m-nav {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mora-ink-2);
+  cursor: pointer;
+  text-align: left;
+  transition: all 180ms cubic-bezier(.32, .72, .28, 1);
+}
+
+.m-nav-item i {
+  font-size: 16px;
+  color: var(--mora-ink-3);
+}
+
+.m-nav-item:hover {
+  background: var(--mora-vellum);
+  color: var(--mora-ink);
+}
+
+.m-nav-item.is-active {
+  background: var(--mora-vellum-2);
+  color: var(--mora-ink);
+}
+
+.m-nav-item.is-active i {
+  color: var(--mora-ember);
+}
+
+.m-sidebar-foot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--mora-rule-soft);
+}
+
+.m-sidebar-quote {
+  font-family: var(--mora-font-serif);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mora-ink-2);
+}
+
+.m-sidebar-meta {
+  font-size: 11px;
+  color: var(--mora-ink-3);
+  margin-top: 6px;
+}
+
+.m-topbar {
+  align-items: flex-end;
+  background: var(--mora-paper);
+  border-bottom: 1px solid var(--mora-rule-soft);
+  gap: 20px;
+  padding: 28px 56px 18px;
+}
+
+.m-page-title {
+  color: var(--mora-ink);
+  font-family: var(--mora-font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  line-height: 1.1;
+}
+
+.m-eyebrow {
+  color: var(--mora-ink-3);
+  font-family: var(--mora-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.m-search {
+  background: var(--mora-vellum);
+  border: 1px solid var(--mora-rule-soft);
+  border-radius: 999px;
+  transition: all var(--mora-dur-fast) var(--mora-ease);
+}
+
+.m-search:focus-within {
+  background: var(--mora-paper);
+  border-color: var(--mora-rule);
+}
+
+.m-search i {
+  color: var(--mora-ink-3);
+}
+
+.m-search input {
+  color: var(--mora-ink);
+  font-family: var(--mora-font-sans);
+  font-size: 13px;
+}
+
+.m-search input::placeholder {
+  color: var(--mora-ink-3);
+  font-family: var(--mora-font-serif);
+  font-style: italic;
+}
+
+.m-avatar {
+  background: var(--mora-moss);
+  border: 1px solid var(--mora-rule);
+  display: block;
+  flex-shrink: 0;
+}
+
+.m-compose-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--mora-paper) 50%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.m-compose-modal {
+  width: min(100%, 560px);
+  border: 1px solid var(--mora-rule);
+  border-radius: 16px;
+  background: var(--mora-paper);
+  box-shadow: var(--mora-shadow-3);
+  padding: 28px;
+}
+
+.m-compose-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.m-compose-modal-close {
+  border: 0;
+  background: transparent;
+  color: var(--mora-ink-3);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.m-compose-modal-close:hover {
+  color: var(--mora-ink);
+}
+
+.m-compose-modal-textarea {
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--mora-ink);
+  font-family: var(--mora-font-serif);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.m-compose-modal-textarea::placeholder,
+.m-compose-modal-tags input::placeholder {
+  color: var(--mora-ink-3);
+  font-family: var(--mora-font-serif);
+  font-style: italic;
+}
+
+.m-compose-modal-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mora-rule-soft);
+}
+
+.m-compose-modal-tags i {
+  color: var(--mora-ink-3);
+  font-size: 14px;
+}
+
+.m-compose-modal-tags input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--mora-ink);
+  font-family: var(--mora-font-sans);
+  font-size: 13px;
+}
+
+.m-compose-modal-foot {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.m-compose-modal-meta {
+  color: var(--mora-ink-3);
+  font-family: var(--mora-font-serif);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.m-compose-modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.m-btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.m-bottomnav {
+  background: var(--mora-paper-deep);
+  border-top: 1px solid var(--mora-rule-soft);
+}
+
+.m-bottomnav-item {
+  color: var(--mora-ink-3);
+}
+
+.m-bottomnav-item i {
+  font-size: 18px;
+}
+
+.m-bottomnav-item.is-active {
+  color: var(--mora-ember);
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .m-shell {
+    grid-template-columns: 64px 1fr;
+  }
+
+  .m-sidebar {
+    padding: 20px 8px;
+    align-items: center;
+  }
+
+  .m-topbar {
+    padding: 20px 32px 16px;
+  }
+
+  .m-content {
+    padding: 24px 32px 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  .m-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .m-sidebar {
+    display: none;
+  }
+
+  .m-main {
+    border-left: none;
+  }
+
+  .m-topbar {
+    padding: 16px 20px 12px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .m-topbar-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .m-topbar-overflow {
+    display: block;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  .m-topbar-left {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .m-topbar-right {
+    width: 100%;
+    gap: 0;
+  }
+
+  .m-content {
+    padding: 24px 16px 100px;
+  }
+
+  .m-compose-modal-scrim {
+    padding: 16px;
+    align-items: flex-end;
+  }
+
+  .m-compose-modal {
+    padding: 24px 20px;
+  }
+
+  .m-compose-modal-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .m-compose-modal-actions {
+    justify-content: flex-end;
+  }
+}
