@@ -30,7 +30,7 @@ export default function AppLayout() {
         <TopBar query={query} onQueryChange={setQuery} />
         <div className="m-content">
           {storageError ? (
-            <p role="alert" className="m-form-hint">Mora couldn't save your latest changes — storage is full.</p>
+            <p role="alert" className="m-form-hint">Mora couldn't save your latest changes on this device.</p>
           ) : null}
           <Outlet context={{ query, setQuery, openCompose }} />
         </div>

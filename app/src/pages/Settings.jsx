@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import { downloadBackup } from '../utils/exportMoraData'
 import { importMoraData } from '../utils/importMoraData'
 import { save } from '../utils/storage'
+import { dedupeIds } from '../utils/migrateItem'
 
 export default function Settings() {
   const fileInputRef = useRef(null)
@@ -54,7 +55,7 @@ export default function Settings() {
     downloadBackup({ items, sources, flags }, 'mora_backup_before_import.json')
     if (importPreview.events) save('mora_events', importPreview.events)
     if (importPreview.dismissedHints) save('mora_dismissed_hints', importPreview.dismissedHints)
-    setItems(importPreview.items)
+    setItems(dedupeIds(importPreview.items))
     setSources(importPreview.sources)
     setFlags(importPreview.flags)
     setSelectedItemId(null)
@@ -128,7 +129,7 @@ export default function Settings() {
                 </p>
               </div>
               <p className="m-form-hint" style={{ margin: 0, color: 'var(--mora-ink-muted)' }}>
-                This will replace your current archive. A backup of it downloads first.
+                This will replace your current archive. Mora starts a backup download first; keep your own export if you are on a phone.
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
