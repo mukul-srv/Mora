@@ -5,12 +5,12 @@ import { dedupeIds } from '../migrateItem'
 import { normalizeMobileCapture } from '../../../../mobile/src/utils/normalizeMobileCapture.js'
 
 describe('capture ids', () => {
-  it('are unique across a batch and keep an incoming id', () => {
+  it('are unique across a batch and ignore an incoming id', () => {
     for (const make of [() => normalizeItem({ title: 'a' }), () => normalizeMobileCapture({ text: 'a' }), () => createJournalEntry('a')]) {
       expect(make().id).not.toBe(make().id)
     }
-    expect(normalizeItem({ id: 'ext-1', title: 'a' }).id).toBe('ext-1')
-    expect(normalizeMobileCapture({ id: 'ext-2' }).id).toBe('ext-2')
+    expect(normalizeItem({ id: 'ext-1', title: 'a' }).id).not.toBe('ext-1')
+    expect(normalizeMobileCapture({ id: 'ext-2' }).id).not.toBe('ext-2')
   })
 
   it('reassigns only later duplicates', () => {
