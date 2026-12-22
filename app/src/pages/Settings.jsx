@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
-import { exportMoraData } from '../utils/exportMoraData'
+import { downloadBackup } from '../utils/exportMoraData'
 import { importMoraData } from '../utils/importMoraData'
+import { save } from '../utils/storage'
 
 export default function Settings() {
   const fileInputRef = useRef(null)
@@ -11,18 +12,7 @@ export default function Settings() {
   const [importPreview, setImportPreview] = useState(null)
   const [importError, setImportError] = useState(null)
 
-  const handleExport = () => {
-    const json = exportMoraData({ items, sources, flags })
-    const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'mora_backup.json'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
-  }
+  const handleExport = () => downloadBackup({ items, sources, flags })
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0]
@@ -61,6 +51,9 @@ export default function Settings() {
 
   const handleConfirmImport = () => {
     if (!importPreview) return
+    downloadBackup({ items, sources, flags }, 'mora_backup_before_import.json')
+    if (importPreview.events) save('mora_events', importPreview.events)
+    if (importPreview.dismissedHints) save('mora_dismissed_hints', importPreview.dismissedHints)
     setItems(importPreview.items)
     setSources(importPreview.sources)
     setFlags(importPreview.flags)
@@ -135,7 +128,7 @@ export default function Settings() {
                 </p>
               </div>
               <p className="m-form-hint" style={{ margin: 0, color: 'var(--mora-ink-muted)' }}>
-                This will replace your current archive. Cannot be undone.
+                This will replace your current archive. A backup of it downloads first.
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
