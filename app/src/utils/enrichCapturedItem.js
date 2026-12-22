@@ -160,12 +160,11 @@ export async function enrichCapturedItem(url, existingItem = {}) {
       response = await fetch(url, { signal: controller.signal })
     } catch (fetchErr) {
       clearTimeout(timer)
-      console.log('[enrich] fetch error:', fetchErr?.message ?? fetchErr)
+      console.warn('[enrich] fetch error:', fetchErr?.message ?? fetchErr)
       return null
     }
     clearTimeout(timer)
 
-    console.log('[enrich] url:', url, 'status:', response.status, 'ok:', response.ok)
     if (!response.ok) return null
 
     // response.text() is reliably implemented by Capacitor's fetch polyfill.
@@ -178,15 +177,11 @@ export async function enrichCapturedItem(url, existingItem = {}) {
       ? full.slice(0, headEnd + 7)
       : full.slice(0, MAX_BYTES)
 
-    console.log('[enrich] html bytes:', html.length, 'has-head:', html.includes('</head>'))
-
     const og = parseOg(html)
-    console.log('[enrich] og:', og)
 
     let meta = og
     if (!og.title && !og.description && !og.thumbnail && isInstagramUrl(url)) {
       meta = extractInstagramMeta(html, url)
-      console.log('[enrich] instagram meta:', meta)
     }
 
     const update = {}
@@ -205,10 +200,9 @@ export async function enrichCapturedItem(url, existingItem = {}) {
       update.metadata = { thumbnail: meta.thumbnail }
     }
 
-    console.log('[enrich] update keys:', Object.keys(update))
     return Object.keys(update).length > 0 ? update : null
   } catch (err) {
-    console.log('[enrich] caught error:', err?.message ?? err)
+    console.warn('[enrich] caught error:', err?.message ?? err)
     return null
   }
 }

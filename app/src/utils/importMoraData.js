@@ -36,5 +36,13 @@ export function importMoraData(json) {
     }
   }
 
-  return { ok: true, data: { items, sources, flags } }
+  const data = { items, sources, flags }
+  // Older backups lack these; leave them unset so current values survive
+  if (Array.isArray(parsed.events)) {
+    data.events = parsed.events.filter(e => e !== null && typeof e === 'object' && !Array.isArray(e))
+  }
+  const hints = parsed.dismissedHints
+  if (hints !== null && typeof hints === 'object' && !Array.isArray(hints)) data.dismissedHints = hints
+
+  return { ok: true, data }
 }

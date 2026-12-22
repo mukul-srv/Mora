@@ -1,3 +1,4 @@
+import { save } from '../utils/storage.js'
 import { useState, useCallback } from 'react'
 
 function loadDismissed() {
@@ -15,7 +16,7 @@ export function useOnboarding() {
   const dismissHint = useCallback((key) => {
     setDismissed(prev => {
       const next = { ...prev, [key]: true }
-      localStorage.setItem('mora_dismissed_hints', JSON.stringify(next))
+      save('mora_dismissed_hints', next)
       return next
     })
   }, [])

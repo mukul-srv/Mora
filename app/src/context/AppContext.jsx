@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, useEffect, useMemo } from 'react'
+import { createContext, useContext, useState, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { items as initialItems } from '../data/items'
 import { sources as initialSources } from '../data/sources'
-import { migrateItem } from '../utils/migrateItem'
+import { migrateItem, dedupeIds } from '../utils/migrateItem'
 import { initBridge } from '../utils/moraBridge'
 import { buildInterestClusters } from '../utils/buildInterestClusters'
 import { buildTimelineGroups } from '../utils/buildTimelineGroups'
@@ -16,6 +16,7 @@ import { buildFamiliarMemorySignals } from '../utils/buildFamiliarMemorySignals'
 import { buildPersonalRecallMoments } from '../utils/buildPersonalRecallMoments'
 import { buildMemoryStats } from '../utils/buildMemoryStats'
 import { deduplicateCapture } from '../utils/deduplicateCapture'
+import { save, hasStorageError, subscribeStorage } from '../utils/storage'
 
 const AppContext = createContext(null)
 
@@ -30,19 +31,11 @@ function load(key, fallback) {
   }
 }
 
-function save(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // QuotaExceededError or SecurityError — data survives in memory for the session
-  }
-}
-
 export function AppProvider({ children }) {
   const [items, setItems] = useState(() => {
     const loaded = load('mora_items', initialItems)
     const arr = Array.isArray(loaded) ? loaded : initialItems
-    return arr.map(migrateItem).filter(Boolean)
+    return dedupeIds(arr.map(migrateItem).filter(Boolean))
   })
   const [sources, setSources] = useState(() => {
     const loaded = load('mora_sources', initialSources)
@@ -53,6 +46,8 @@ export function AppProvider({ children }) {
     const loaded = load('mora_flags', {})
     return loaded && typeof loaded === 'object' && !Array.isArray(loaded) ? loaded : {}
   })
+
+  const storageError = useSyncExternalStore(subscribeStorage, hasStorageError)
 
   useEffect(() => initBridge(setItems), [])
 
@@ -78,7 +73,6 @@ export function AppProvider({ children }) {
           import('../utils/enrichCapturedItem.js')
             .then(({ enrichCapturedItem }) => enrichCapturedItem(moraItem.url, moraItem))
             .then(enriched => {
-              console.log('[enrich] applying to item', moraItem.id, ':', enriched)
               if (!enriched) return
               setItems(prev => prev.map(item =>
                 item.id === moraItem.id
@@ -170,7 +164,7 @@ export function AppProvider({ children }) {
   )
 
   return (
-    <AppContext.Provider value={{ items, setItems, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
+    <AppContext.Provider value={{ storageError, items, setItems, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
       {children}
     </AppContext.Provider>
   )

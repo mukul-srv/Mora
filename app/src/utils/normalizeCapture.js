@@ -1,3 +1,4 @@
+import { newId } from './newId.js'
 import { normalizeTag } from './filterItems'
 
 export function isValidThumbnailUrl(url) {
@@ -225,9 +226,10 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
   // Pinterest: extract best available title from all metadata fields; bypass inferTitle
   const pinterestTitle = source === 'pinterest' ? buildPinterestTitle(formData, seenTitles) : null
   const title = pinterestTitle ?? inferTitle(formData.url, source, formData.title)
-  const type = existingItem
-    ? existingItem.type
-    : (formData.type || formData.filterKey || inferType(source))
+  const type = formData.type || formData.filterKey || existingItem?.type || inferType(source)
+  // An explicitly emptied image field while editing removes the thumbnail
+  const imageFields = [formData.thumbnail, formData.imageUrl]
+  const clearThumbnail = isEditing && imageFields.includes('') && !imageFields.some(Boolean)
   const manualTags = normalizeTags(formData.tags)
   const textBlob = [formData.title, formData.description, formData.source, formData.selectedText]
     .filter(Boolean).join(' ')
@@ -235,12 +237,12 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
   const tags = [...new Set([...manualTags, ...autoTags.filter(t => !manualTags.includes(t))])].slice(0, 8)
 
   return {
-    id: isEditing ? existingItem.id : String(now),
+    id: isEditing ? existingItem.id : newId(),
     title,
     url: formData.url || null,
     source: source || 'web',
     type,
-    thumbnail: [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.thumbnail].find(isValidThumbnailUrl) || "",
+    thumbnail: (!clearThumbnail && [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.thumbnail].find(isValidThumbnailUrl)) || "",
     description: formData.description || existingItem?.description || "",
     tags,
     mood: formData.mood?.trim() || null,
@@ -254,7 +256,7 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
     schemaVersion: existingItem?.schemaVersion || 1,
     metadata: {
       ...(existingItem?.metadata || {}),
-      thumbnail: [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.metadata?.thumbnail].find(isValidThumbnailUrl) || null,
+      thumbnail: (!clearThumbnail && [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.metadata?.thumbnail].find(isValidThumbnailUrl)) || null,
       description: formData.description || existingItem?.metadata?.description || "",
       source: source || existingItem?.metadata?.source || "",
       type: type || existingItem?.metadata?.type || "",

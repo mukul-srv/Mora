@@ -73,7 +73,7 @@ export function normalizeMobileCapture(input = {}) {
   if (artist)  extraMeta.artist  = artist
 
   return {
-    id: String(now),
+    id: globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     title: resolvedTitle,
     url: url || null,
     source,

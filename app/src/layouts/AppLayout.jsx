@@ -8,7 +8,7 @@ import FloatingCompanion from '../components/FloatingCompanion'
 import { useApp } from '../context/AppContext'
 
 export default function AppLayout() {
-  const { setItems } = useApp()
+  const { setItems, storageError } = useApp()
   const [query, setQuery] = useState('')
   const [isComposeOpen, setIsComposeOpen] = useState(false)
   const [captureAck, setCaptureAck] = useState(false)
@@ -29,6 +29,9 @@ export default function AppLayout() {
       <main className="m-main">
         <TopBar query={query} onQueryChange={setQuery} />
         <div className="m-content">
+          {storageError ? (
+            <p role="alert" className="m-form-hint">Mora couldn't save your latest changes on this device.</p>
+          ) : null}
           <Outlet context={{ query, setQuery, openCompose }} />
         </div>
       </main>

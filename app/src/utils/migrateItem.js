@@ -1,3 +1,4 @@
+import { newId } from './newId.js'
 /**
  * Schema migration utility
  * Ensures old items are compatible with the latest schema
@@ -11,7 +12,10 @@ export function migrateItem(item) {
   const migrated = { ...item }
 
   if (!migrated.url || typeof migrated.url !== 'string') {
-    if (migrated.type !== 'journal') return null
+    // URL-less notes and text shares are real memories; drop only empty shells
+    const hasContent = ['title', 'note', 'text', 'content', 'body', 'description', 'privateNote', 'thumbnail']
+      .some(k => typeof migrated[k] === 'string' && migrated[k].trim())
+    if (migrated.type !== 'journal' && !hasContent && !migrated.metadata?.thumbnail) return null
     migrated.url = null
   } else {
     migrated.url = migrated.url.trim()
@@ -38,6 +42,7 @@ export function migrateItem(item) {
 
   const oldMetadata = migrated.metadata
   migrated.metadata = {
+    ...oldMetadata,
     thumbnail: oldMetadata?.thumbnail || migrated.thumbnail || '',
     description: oldMetadata?.description || migrated.description || '',
     source: oldMetadata?.source || migrated.source || 'web',
@@ -59,4 +64,14 @@ export function migrateItem(item) {
   migrated.schemaVersion = CURRENT_SCHEMA_VERSION
 
   return migrated
+}
+
+/** Gives later duplicates (and missing ids) a fresh id; the first holder keeps it. */
+export function dedupeIds(items) {
+  const seen = new Set()
+  return items.map(item => {
+    const next = !item.id || seen.has(item.id) ? { ...item, id: newId() } : item
+    seen.add(next.id)
+    return next
+  })
 }
