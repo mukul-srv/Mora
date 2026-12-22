@@ -25,7 +25,6 @@ app/graphify-out/
 .graphify_analysis.json
 .graphify_python
 .graphify_detect.json
-S
 # Docs output
 app/docs/
 docs/
@@ -72,23 +71,10 @@ next_instructions.md
 # Ignore mobile-level node_modules and lockfiles (node_modules already covered above)
 mobile/node_modules/
 
-# Capacitor Android generated files and build output
-mobile/android/
-mobile/android/**/build/
-mobile/android/.gradle/
-mobile/android/gradle/
+# Capacitor Android: sources are tracked; mobile/android/.gitignore covers build output
 mobile/android/local.properties
-mobile/android/gradlew
-mobile/android/gradlew.bat
 mobile/android/*.keystore
-mobile/android/captures/
-mobile/android/.idea/
-mobile/android/**/*.iml
-
-# Android app-specific generated assets from Capacitor
-mobile/android/app/src/main/assets/public
-mobile/android/app/src/main/assets/capacitor.config.json
-mobile/android/app/src/main/assets/capacitor.plugins.json
+mobile/android/*.jks
 
 # iOS (if added by Capacitor)
 mobile/ios/
