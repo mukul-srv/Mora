@@ -6,13 +6,12 @@ import { buildMemoryTimeline } from '../utils/buildMemoryTimeline'
 
 export default function Timeline() {
   const navigate = useNavigate()
-  const { items, flags, setSelectedItemId } = useApp()
+  const { items, flags } = useApp()
 
   const timeline = useMemo(() => buildMemoryTimeline(items), [items])
 
   const openItem = (id) => {
-    setSelectedItemId(id)
-    navigate('/item')
+    navigate(`/item/${encodeURIComponent(id)}`)
   }
 
   if (items.length === 0) {

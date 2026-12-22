@@ -29,6 +29,7 @@ export default function App() {
           <Route path="/sources" element={<ErrorBoundary><Sources /></ErrorBoundary>} />
           <Route path="/nudge" element={<ErrorBoundary><NudgeCenter /></ErrorBoundary>} />
           <Route path="/item" element={<ErrorBoundary><ItemDetail /></ErrorBoundary>} />
+          <Route path="/item/:id" element={<ErrorBoundary><ItemDetail /></ErrorBoundary>} />
           <Route path="/add" element={<ErrorBoundary><AddItem /></ErrorBoundary>} />
           <Route path="/settings" element={<ErrorBoundary><Settings /></ErrorBoundary>} />
           <Route path="/empty" element={<ErrorBoundary><EmptyState /></ErrorBoundary>} />

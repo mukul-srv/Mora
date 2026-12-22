@@ -27,7 +27,7 @@ function sortMemories(memories, sort) {
 export default function Moodboard() {
   const navigate = useNavigate()
   const { query } = useOutletContext()
-  const { items, flags, resurfacedItems, resurfacingSignals, setSelectedItemId, personalRecallMoments } = useApp()
+  const { items, flags, resurfacedItems, resurfacingSignals, personalRecallMoments } = useApp()
   const [filter, setFilter] = useState('all')
   const [sort, setSort] = useState('feeling')
   const [activeTags, setActiveTags] = useState([])
@@ -68,8 +68,7 @@ export default function Moodboard() {
   }, [memories, filter, activeTags, activeSource, query, sort])
 
   const openItem = (id) => {
-    setSelectedItemId(id)
-    navigate('/item')
+    navigate(`/item/${encodeURIComponent(id)}`)
   }
 
   const toggleTag = (tag) => {

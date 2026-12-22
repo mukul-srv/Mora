@@ -64,7 +64,7 @@ function openWithKey(e, handler) {
 }
 
 export default function Constellations() {
-  const { items, flags, setSelectedItemId } = useApp()
+  const { items, flags } = useApp()
   const navigate = useNavigate()
 
   const enrichedItems = useMemo(() =>
@@ -81,8 +81,7 @@ export default function Constellations() {
   const groupEntries = Object.entries(groups).sort((a, b) => b[1].length - a[1].length)
 
   const handleItemClick = (id) => {
-    setSelectedItemId(id)
-    navigate('/item')
+    navigate(`/item/${encodeURIComponent(id)}`)
   }
 
   return (
