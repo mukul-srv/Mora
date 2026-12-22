@@ -24,7 +24,7 @@ export default function TopBar({ query, onQueryChange }) {
   const { items } = useApp()
   const [overflowOpen, setOverflowOpen] = useState(false)
 
-  const meta = routeMeta[location.pathname] || { eyebrow: null, title: 'Mora' }
+  const meta = routeMeta[location.pathname.startsWith('/item/') ? '/item' : location.pathname] || { eyebrow: null, title: 'Mora' }
   const count = location.pathname === '/moodboard' ? items.length : null
 
   function closeOverflow() { setOverflowOpen(false) }
