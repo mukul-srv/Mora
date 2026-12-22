@@ -81,3 +81,6 @@ mobile/ios/
 
 # Capacitor plugins / extras
 mobile/capacitor-cordova-android-plugins/
+# Signing keys anywhere
+**/*.jks
+**/*.keystore
