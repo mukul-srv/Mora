@@ -1,3 +1,4 @@
+import { newId } from './newId.js'
 import { normalizeTag } from './filterItems'
 
 export function isValidThumbnailUrl(url) {
@@ -236,7 +237,7 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
   const tags = [...new Set([...manualTags, ...autoTags.filter(t => !manualTags.includes(t))])].slice(0, 8)
 
   return {
-    id: isEditing ? existingItem.id : (typeof formData.id === 'string' && formData.id) || crypto.randomUUID(),
+    id: isEditing ? existingItem.id : (typeof formData.id === 'string' && formData.id) || newId(),
     title,
     url: formData.url || null,
     source: source || 'web',

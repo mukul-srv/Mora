@@ -1,3 +1,4 @@
+import { newId } from './newId.js'
 /**
  * Schema migration utility
  * Ensures old items are compatible with the latest schema
@@ -69,7 +70,7 @@ export function migrateItem(item) {
 export function dedupeIds(items) {
   const seen = new Set()
   return items.map(item => {
-    const next = !item.id || seen.has(item.id) ? { ...item, id: crypto.randomUUID() } : item
+    const next = !item.id || seen.has(item.id) ? { ...item, id: newId() } : item
     seen.add(next.id)
     return next
   })
