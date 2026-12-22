@@ -64,3 +64,13 @@ export function migrateItem(item) {
 
   return migrated
 }
+
+/** Gives later duplicates (and missing ids) a fresh id; the first holder keeps it. */
+export function dedupeIds(items) {
+  const seen = new Set()
+  return items.map(item => {
+    const next = !item.id || seen.has(item.id) ? { ...item, id: crypto.randomUUID() } : item
+    seen.add(next.id)
+    return next
+  })
+}

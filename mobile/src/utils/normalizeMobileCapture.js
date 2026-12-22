@@ -73,7 +73,7 @@ export function normalizeMobileCapture(input = {}) {
   if (artist)  extraMeta.artist  = artist
 
   return {
-    id: String(now),
+    id: (typeof input.id === 'string' && input.id) || crypto.randomUUID(),
     title: resolvedTitle,
     url: url || null,
     source,

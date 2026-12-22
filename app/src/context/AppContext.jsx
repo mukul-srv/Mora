@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react'
 import { items as initialItems } from '../data/items'
 import { sources as initialSources } from '../data/sources'
-import { migrateItem } from '../utils/migrateItem'
+import { migrateItem, dedupeIds } from '../utils/migrateItem'
 import { initBridge } from '../utils/moraBridge'
 import { buildInterestClusters } from '../utils/buildInterestClusters'
 import { buildTimelineGroups } from '../utils/buildTimelineGroups'
@@ -42,7 +42,7 @@ export function AppProvider({ children }) {
   const [items, setItems] = useState(() => {
     const loaded = load('mora_items', initialItems)
     const arr = Array.isArray(loaded) ? loaded : initialItems
-    return arr.map(migrateItem).filter(Boolean)
+    return dedupeIds(arr.map(migrateItem).filter(Boolean))
   })
   const [sources, setSources] = useState(() => {
     const loaded = load('mora_sources', initialSources)

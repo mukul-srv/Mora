@@ -31,7 +31,7 @@ export default function AddItem() {
         title: existingItem.title,
         source: existingItem.source,
         filterKey: existingItem.type,
-        imageUrl: existingItem.metadata?.thumbnail || '',
+        imageUrl: existingItem.metadata?.thumbnail || existingItem.thumbnail || '',
         tags: existingItem.tags ? existingItem.tags.join(', ') : '',
         mood: existingItem.mood || '',
         url: existingItem.url || '',

@@ -25,7 +25,7 @@ export function createJournalEntry(text) {
   const body = (text || '').trim()
   const now = Date.now()
   return {
-    id: String(now),
+    id: crypto.randomUUID(),
     title: autoTitle(body),
     url: null,
     source: 'mora',
