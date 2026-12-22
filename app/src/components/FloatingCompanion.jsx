@@ -46,7 +46,7 @@ function CompanionPanel({ onClose, resolveQuery, commitQuery, isReference }) {
   }
 
   function openItem(id) {
-    navigate(`/item/${id}`)
+    navigate(`/item/${encodeURIComponent(id)}`)
     onClose()
   }
 

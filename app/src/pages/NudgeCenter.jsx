@@ -33,7 +33,7 @@ function featuredLabel(reasons = []) {
 }
 
 export default function NudgeCenter() {
-  const { items, flags, setSelectedItemId } = useApp()
+  const { items, flags } = useApp()
   const navigate = useNavigate()
 
   const nudges = useMemo(() => {
@@ -49,8 +49,7 @@ export default function NudgeCenter() {
   const secondary = nudges.slice(1, 3)
 
   const openItem = (id) => {
-    setSelectedItemId(id)
-    navigate('/item')
+    navigate(`/item/${encodeURIComponent(id)}`)
   }
 
   return (

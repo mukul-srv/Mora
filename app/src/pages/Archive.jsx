@@ -38,7 +38,7 @@ export default function Archive() {
     debounceTimer.current = setTimeout(() => setDebouncedQuery(val.trim()), 250)
   }
 
-  function openItem(id) { navigate(`/item/${id}`) }
+  function openItem(id) { navigate(`/item/${encodeURIComponent(id)}`) }
 
   const archiveEvolution = useMemo(() => buildArchiveEvolution(items), [items])
   const memoryEvolution = useMemo(() => buildMemoryEvolution(items), [items])

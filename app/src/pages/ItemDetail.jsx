@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { logEvent } from '../utils/eventLogger'
 import { getRelatedItems } from '../utils/getRelatedItems'
@@ -128,8 +128,10 @@ function EventBlock({ item }) {
 
 export default function ItemDetail() {
   const navigate = useNavigate()
-  const { items, selectedItemId, setSelectedItemId, flags, toggleFlag, deleteItem, updateItem } = useApp()
-  const item = items.find(i => i.id === selectedItemId) || null
+  const { id: routeId } = useParams()
+  const { items, selectedItemId, flags, toggleFlag, deleteItem, updateItem } = useApp()
+  const activeId = routeId ?? selectedItemId
+  const item = items.find(i => i.id === activeId) || null
   const [linkError, setLinkError] = useState(false)
   const [noteText, setNoteText] = useState('')
   const [isEditingNote, setIsEditingNote] = useState(false)
@@ -140,7 +142,7 @@ export default function ItemDetail() {
   useEffect(() => {
     if (!item) return
     logEvent(item.id, 'open')
-  }, [item])
+  }, [item?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- log once per opened item, not on every edit
 
   useEffect(() => {
     setLinkError(false)
@@ -155,6 +157,7 @@ export default function ItemDetail() {
   const itemTags = useMemo(() => Array.isArray(item?.tags) ? item.tags : [], [item])
   const relatedItems = useMemo(() => (item ? getRelatedItems(item, items) : []), [item, items])
   const summary = useMemo(() => (item ? generateItemSummary(item) : ''), [item])
+  const { narrativeTitle, narrativeSummary } = useMemo(() => (item ? buildMemoryNarrative(item) : {}), [item])
 
   if (!item) {
     return (
@@ -175,7 +178,6 @@ export default function ItemDetail() {
   const isNote = type === 'note'
   const isJournal = type === 'journal'
   const { displayTitle, displayDescription, sourceLabel, estimatedReadTime, captureType } = enrichMemoryMetadata(item)
-  const { narrativeTitle, narrativeSummary } = useMemo(() => buildMemoryNarrative(item), [item])
   const title = narrativeTitle || displayTitle
   const bodyText = displayDescription || item.description || item.body || ''
   const authorLine = item.author ? `— ${item.author}` : ''
@@ -195,8 +197,7 @@ export default function ItemDetail() {
   }
 
   const handleRelatedClick = (relatedItem) => {
-    setSelectedItemId(relatedItem.id)
-    navigate('/item')
+    navigate(`/item/${encodeURIComponent(relatedItem.id)}`)
   }
 
   const handleDelete = () => {
