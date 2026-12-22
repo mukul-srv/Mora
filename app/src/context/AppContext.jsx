@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useMemo } from 'react'
+import { createContext, useContext, useState, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { items as initialItems } from '../data/items'
 import { sources as initialSources } from '../data/sources'
 import { migrateItem, dedupeIds } from '../utils/migrateItem'
@@ -16,6 +16,7 @@ import { buildFamiliarMemorySignals } from '../utils/buildFamiliarMemorySignals'
 import { buildPersonalRecallMoments } from '../utils/buildPersonalRecallMoments'
 import { buildMemoryStats } from '../utils/buildMemoryStats'
 import { deduplicateCapture } from '../utils/deduplicateCapture'
+import { save, hasStorageError, subscribeStorage } from '../utils/storage'
 
 const AppContext = createContext(null)
 
@@ -27,14 +28,6 @@ function load(key, fallback) {
     return parsed ?? fallback
   } catch {
     return fallback
-  }
-}
-
-function save(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // QuotaExceededError or SecurityError — data survives in memory for the session
   }
 }
 
@@ -53,6 +46,8 @@ export function AppProvider({ children }) {
     const loaded = load('mora_flags', {})
     return loaded && typeof loaded === 'object' && !Array.isArray(loaded) ? loaded : {}
   })
+
+  const storageError = useSyncExternalStore(subscribeStorage, hasStorageError)
 
   useEffect(() => initBridge(setItems), [])
 
@@ -78,7 +73,6 @@ export function AppProvider({ children }) {
           import('../utils/enrichCapturedItem.js')
             .then(({ enrichCapturedItem }) => enrichCapturedItem(moraItem.url, moraItem))
             .then(enriched => {
-              console.log('[enrich] applying to item', moraItem.id, ':', enriched)
               if (!enriched) return
               setItems(prev => prev.map(item =>
                 item.id === moraItem.id
@@ -170,7 +164,7 @@ export function AppProvider({ children }) {
   )
 
   return (
-    <AppContext.Provider value={{ items, setItems, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
+    <AppContext.Provider value={{ storageError, items, setItems, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
       {children}
     </AppContext.Provider>
   )
