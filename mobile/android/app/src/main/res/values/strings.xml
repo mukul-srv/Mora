@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mora</string>
+    <string name="title_activity_main">Mora</string>
+    <string name="package_name">com.mora.app</string>
+    <string name="custom_url_scheme">com.mora.app</string>
+</resources>
