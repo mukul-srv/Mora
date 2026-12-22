@@ -61,7 +61,7 @@ export function AppProvider({ children }) {
           const raw = localStorage.getItem('mora_items')
           const parsed = JSON.parse(raw ?? 'null')
           if (Array.isArray(parsed)) existing = parsed
-        } catch {}
+        } catch { /* unreadable storage: compare against nothing */ }
         const { isDuplicate } = deduplicateCapture(existing, moraItem)
         if (isDuplicate) return { status: 'duplicate' }
         setItems(prev => {
@@ -170,6 +170,7 @@ export function AppProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook lives beside its provider
 export function useApp() {
   return useContext(AppContext)
 }

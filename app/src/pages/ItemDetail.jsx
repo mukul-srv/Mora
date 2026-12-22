@@ -145,6 +145,7 @@ export default function ItemDetail() {
   }, [item?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- log once per opened item, not on every edit
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset local edit state when the item changes
     setLinkError(false)
     setThumbFailed(false)
     setNoteText(item?.privateNote || '')

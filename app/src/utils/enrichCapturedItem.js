@@ -64,7 +64,7 @@ function extractInstagramUsername(url) {
     const parts = new URL(url).pathname.split('/').filter(Boolean)
     const reserved = new Set(['p', 'reel', 'tv', 'stories', 'explore', 'accounts', 'direct', 'reels'])
     if (parts.length >= 1 && !reserved.has(parts[0])) return parts[0]
-  } catch {}
+  } catch { /* malformed URL: no handle */ }
   return null
 }
 
@@ -86,7 +86,7 @@ function extractFromJsonLd(html) {
           }
         }
       }
-    } catch {}
+    } catch { /* best effort: keep existing metadata */ }
   }
   return null
 }

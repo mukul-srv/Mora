@@ -27,6 +27,7 @@ export default function AddItem() {
 
   useEffect(() => {
     if (existingItem) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- load the edited item into the form
       setFormData({
         title: existingItem.title,
         source: existingItem.source,

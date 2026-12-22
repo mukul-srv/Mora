@@ -103,8 +103,8 @@ export function buildMemoryNarrative(item) {
   const primaryEntity = entities[0] || null
   const baseTitle = (titleTransformed && cleanTitle) ? cleanTitle : displayTitle
 
-  let narrativeTitle = ''
-  let narrativeSummary = ''
+  let narrativeTitle
+  let narrativeSummary
 
   // narrativeTitle
   if (isHowTo && primaryTheme) {
