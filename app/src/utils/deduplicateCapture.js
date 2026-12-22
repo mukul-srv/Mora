@@ -23,7 +23,7 @@ export function normalizeUrl(urlStr) {
     // sort params
     u.searchParams.sort();
 
-    return u.toString().toLowerCase();
+    return u.toString(); // URL already lowercases scheme and host
   } catch {
     return null;
   }
@@ -37,10 +37,9 @@ export function getPlatformId(item) {
 
     // YouTube
     if (item.source === 'youtube') {
-      return (
-        u.searchParams.get('v') ||
-        u.pathname.split('/').pop()
-      );
+      if (u.hostname === 'youtu.be') return u.pathname.split('/')[1] || null;
+      if (u.pathname === '/watch') return u.searchParams.get('v') || null;
+      return u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1] ?? null;
     }
 
     // Instagram
