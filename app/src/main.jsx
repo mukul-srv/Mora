@@ -21,3 +21,7 @@ openStore().then(() => {
     </StrictMode>,
   )
 })
+
+// Offline shell for the web build only; the native app ships its own files
+const native = window.__moraNativeAndroid || window.Capacitor?.isNativePlatform?.() || location.protocol === 'capacitor:'
+if (import.meta.env.PROD && !native) navigator.serviceWorker?.register('/sw.js').catch(() => {})

@@ -1,0 +1,9 @@
+{
+  "name": "Mora",
+  "short_name": "Mora",
+  "start_url": "/moodboard",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#F5F0E6",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
