@@ -81,18 +81,11 @@ export default function NudgeCenter() {
             return (
               <article
                 className="m-wall-card"
-                onClick={() => openItem(featured.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={event => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    openItem(featured.id)
-                  }
-                }}
               >
                 <Eyebrow color="var(--mora-ember)">{featuredLabel(featured.reasons)}</Eyebrow>
-                <h2 className="m-wall-card-title">”{ft}”</h2>
+                <h2 className="m-wall-card-title">
+                  <button type="button" className="m-card-open" onClick={() => openItem(featured.id)}>”{ft}”</button>
+                </h2>
                 {fd ? <p className="m-wall-card-body">{fd}</p> : null}
                 <div className="m-wall-card-foot">
                   <SourceChip source={featured.source} />
@@ -112,18 +105,11 @@ export default function NudgeCenter() {
                   <article
                     key={memory.id}
                     className="m-wall-secondary"
-                    onClick={() => openItem(memory.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={event => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        openItem(memory.id)
-                      }
-                    }}
                   >
                     <Eyebrow dot={false}>{featuredLabel(memory.reasons)}</Eyebrow>
-                    <h3 className="m-wall-secondary-title">{mt}</h3>
+                    <h3 className="m-wall-secondary-title">
+                      <button type="button" className="m-card-open" onClick={() => openItem(memory.id)}>{mt}</button>
+                    </h3>
                     {md ? <p className="m-wall-secondary-body">{md}</p> : null}
                     <div className="m-wall-secondary-foot">
                       <SourceChip source={memory.source} />

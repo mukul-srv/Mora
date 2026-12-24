@@ -72,11 +72,6 @@ function DetailFigure({ item, onOpenLink, onBrokenThumb }) {
     <figure
       className="m-detail-figure"
       style={figureStyle}
-      onClick={() => onOpenLink(item.url)}
-      role={item.url ? 'button' : undefined}
-      tabIndex={item.url ? 0 : undefined}
-      aria-label={item.url ? 'Open original link' : undefined}
-      onKeyDown={item.url ? e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpenLink(item.url)) : undefined}
     >
       {hasThumb ? (
         <img
@@ -97,6 +92,9 @@ function DetailFigure({ item, onOpenLink, onBrokenThumb }) {
       )}
       {platform && <span className="m-detail-figure-badge">{platform}</span>}
       <figcaption>{figureLabel(item)} · {relativeTime(item.createdAt)}</figcaption>
+      {item.url && (
+        <button type="button" className="m-detail-figure-open" aria-label="Open original link" onClick={() => onOpenLink(item.url)} />
+      )}
     </figure>
   )
 }
@@ -394,18 +392,16 @@ export default function ItemDetail() {
             {relatedItems.map(rel => {
               const relMeta = enrichMemoryMetadata(rel)
               return (
-                <div
+                <button
+                  type="button"
                   key={rel.id}
                   className="m-related-item"
                   onClick={() => handleRelatedClick(rel)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), handleRelatedClick(rel))}
                 >
                   <span className="m-related-time">{relativeTime(rel.createdAt)}</span>
                   <span className="m-related-title">{relMeta.displayTitle}</span>
                   <span className="m-related-source">{relMeta.sourceLabel}</span>
-                </div>
+                </button>
               )
             })}
           </div>

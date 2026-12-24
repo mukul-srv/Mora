@@ -3010,8 +3010,18 @@
   cursor: pointer;
   color: inherit;
 }
-.m-card-title .m-card-open { font: inherit; letter-spacing: inherit; text-align: inherit; }
+.m-card-title .m-card-open,
+.m-wall-card-title .m-card-open,
+.m-wall-secondary-title .m-card-open { font: inherit; letter-spacing: inherit; text-align: inherit; }
 .m-constellation-list li { position: relative; }
 button.m-cl-title { text-align: left; }
 .m-card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .m-source-btn { position: relative; z-index: 2; align-self: flex-start; font-weight: inherit; letter-spacing: inherit; text-transform: uppercase; }
+
+.m-wall-card, .m-wall-secondary { position: relative; }
+button.m-related-item { width: 100%; background: none; border-top: 0; border-left: 0; border-right: 0; color: inherit; font-size: inherit; text-align: left; }
+.m-detail-figure-open { position: absolute; inset: 0; z-index: 1; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+
+/* One visible keyboard ring everywhere, including portals; !important beats the many per-field outline resets. */
+:focus-visible { outline: 2px solid var(--mora-indigo) !important; outline-offset: 2px; }
+.m-detail-figure-open:focus-visible { outline-offset: -4px; }
