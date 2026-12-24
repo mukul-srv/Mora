@@ -17,7 +17,7 @@ export default function EarlierCopies({ onReturn }) {
     setAsking(null)
     const result = importMoraData(payload)
     if (!result.ok) return setMessage('Something didn’t land.')
-    await onReturn(result.data)
+    if (!await onReturn(result.data)) return setMessage('Something didn’t land. Nothing was changed.')
     setMessage('Returned.')
     setCopies(await listSnapshots())
   }

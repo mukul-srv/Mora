@@ -16,7 +16,7 @@ import { buildFamiliarMemorySignals } from '../utils/buildFamiliarMemorySignals'
 import { buildPersonalRecallMoments } from '../utils/buildPersonalRecallMoments'
 import { buildMemoryStats } from '../utils/buildMemoryStats'
 import { deduplicateCapture } from '../utils/deduplicateCapture'
-import { load, save, hasStorageError, subscribeStorage } from '../utils/storage'
+import { load, save, hasStorageError, subscribeStorage, subscribeOtherTabs } from '../utils/storage'
 
 const AppContext = createContext(null)
 
@@ -39,6 +39,11 @@ export function AppProvider({ children }) {
   const storageError = useSyncExternalStore(subscribeStorage, hasStorageError)
 
   useEffect(() => initBridge(setItems), [])
+
+  useEffect(() => {
+    const setters = { mora_items: setItems, mora_sources: setSources, mora_flags: setFlags }
+    return subscribeOtherTabs((key, value) => setters[key]?.(value))
+  }, [])
 
   // Stored first, shown second. `add` builds on the newest list so nothing else is dropped.
   const keepItem = useCallback(async (id, add) => {

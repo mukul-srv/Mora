@@ -53,20 +53,24 @@ export default function Settings() {
 
   const replaceArchive = async (data) => {
     downloadBackup({ items, sources, flags }, 'mora_backup_before_import.json')
-    await takeSnapshot(currentBackup({ items, sources, flags }))
+    if (await takeSnapshot(currentBackup({ items, sources, flags })) === false) {
+      setImportStatus('error')
+      setImportError('Mora could not keep a copy of what is here first, so nothing was changed.')
+      return false
+    }
     if (data.events) save('mora_events', data.events)
     if (data.dismissedHints) save('mora_dismissed_hints', data.dismissedHints)
     setItems(dedupeIds(data.items))
     setSources(data.sources)
     setFlags(data.flags)
     setSelectedItemId(null)
+    return true
   }
 
   const handleConfirmImport = async () => {
     if (!importPreview) return
     setImportPreview(null) // no second click while the copy is taken
-    await replaceArchive(importPreview)
-    setImportStatus('success')
+    if (await replaceArchive(importPreview)) setImportStatus('success')
   }
 
   const handleCancelImport = () => {

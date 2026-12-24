@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { openStore, load, save, hasStorageError, takeSnapshot, listSnapshots } from '../storage'
+import { openStore, load, save, subscribeOtherTabs, hasStorageError, takeSnapshot, listSnapshots } from '../storage'
 
 function stubLocal(initial = {}) {
   const data = new Map(Object.entries(initial).map(([k, v]) => [k, JSON.stringify(v)]))
-  vi.stubGlobal('localStorage', { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) })
+  vi.stubGlobal('localStorage', { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) })
   return data
 }
 
@@ -24,21 +24,57 @@ describe('storage', () => {
   beforeEach(() => stubLocal())
   afterEach(() => vi.unstubAllGlobals())
 
-  it('copies absent keys from localStorage once, then IndexedDB wins', async () => {
-    const local = stubLocal({ mora_items: [{ id: 'old' }], mora_flags: { a: 1 } })
-    const idb = fakeBackend({ mora_flags: { b: 1 } })
+  it('moves localStorage once, then never reads the old copy again', async () => {
+    const local = stubLocal({ mora_items: [{ id: 'old' }] })
+    const idb = fakeBackend({ mora_items: [{ id: 'half-finished move' }], mora_flags: { b: 1 } })
     await openStore(idb)
     expect(load('mora_items')).toEqual([{ id: 'old' }])
-    expect(idb.data.get('kv/mora_items')).toEqual([{ id: 'old' }])
     expect(load('mora_flags')).toEqual({ b: 1 })
     expect(local.has('mora_items')).toBe(true)
+
+    await save('mora_items', [{ id: 'new' }])
+    await openStore(idb)
+    expect(load('mora_items')).toEqual([{ id: 'new' }])
   })
 
-  it('takes only items made in a fallback session from the old copy', async () => {
-    stubLocal({ mora_items: [{ id: 'new', createdAt: 20 }, { id: 'deleted', createdAt: 1 }] })
-    const idb = fakeBackend({ mora_items: [{ id: 'kept', createdAt: 5 }], mora_opened_at: 10 })
+  it('refuses to open the old copy once the archive has moved', async () => {
+    stubLocal({ mora_items: [1], mora_moved: 1 })
+    await expect(openStore({ open: async () => { throw new Error('no') } })).rejects.toThrow('no')
+  })
+
+  it('does not mark the move when it finishes after the timeout', async () => {
+    const local = stubLocal({ mora_items: [1] })
+    const idb = fakeBackend()
+    const slow = () => new Promise(resolve => setTimeout(() => resolve(idb), 20))
+    expect(await openStore({ open: slow, timeout: 5 })).toBe(false)
+    await save('mora_items', [1, 2])
+    await new Promise(resolve => setTimeout(resolve, 40))
+    expect(local.has('mora_moved')).toBe(false)
     await openStore(idb)
-    expect(load('mora_items').map(i => i.id)).toEqual(['new', 'kept'])
+    expect(load('mora_items')).toEqual([1, 2])
+  })
+
+  it('sets unreadable data aside when moving', async () => {
+    const local = stubLocal()
+    local.set('mora_items', '[{broken')
+    await openStore(fakeBackend())
+    expect(local.get('mora_items_unreadable')).toBe('[{broken')
+  })
+
+  it('takes in what another tab stored, without writing it back', async () => {
+    const idb = fakeBackend()
+    await openStore(idb)
+    idb.put.mockClear()
+    const other = new BroadcastChannel('mora')
+    const heard = new Promise(resolve => subscribeOtherTabs((key, value) => resolve(value)))
+    other.postMessage({ key: 'mora_items', value: [{ id: 'theirs' }] })
+    const value = await heard
+    expect(load('mora_items')).toEqual([{ id: 'theirs' }])
+    expect(await save('mora_items', value)).toBe(true)
+    expect(idb.put).not.toHaveBeenCalled()
+    await save('mora_items', [...value, { id: 'mine' }])
+    expect(idb.put).toHaveBeenCalledOnce()
+    other.close()
   })
 
   it.each([

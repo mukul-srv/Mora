@@ -1,6 +1,9 @@
 // Offline shell. shortcut: old hashed assets stay until CACHE is renamed; bump it if storage grows.
 const CACHE = 'mora-v1'
 
+// A host may answer a missing asset with index.html; never keep that under an asset's name
+const isAsset = response => response.ok && !(response.headers.get('content-type') || '').includes('text/html')
+
 // Caches the shell and every asset it names, following lazy chunks through the scripts.
 async function precache(shell) {
   const cache = await caches.open(CACHE)
@@ -16,7 +19,7 @@ async function precache(shell) {
       let response = await cache.match(url)
       if (!response) {
         response = await fetch(url)
-        if (!response.ok) throw new Error(url)
+        if (!isAsset(response)) continue
         await cache.put(url, response.clone())
       }
       if (/\.(js|css)$/.test(name)) queue.push(await response.text())
@@ -48,7 +51,7 @@ self.addEventListener('fetch', event => {
     }).catch(async () => (await caches.match('/')) ?? Response.error()))
   } else if (url.pathname.startsWith('/assets/') || request.destination === 'font') {
     event.respondWith(caches.match(request, { ignoreVary: true }).then(hit => hit ?? fetch(request).then(response => {
-      if (response.ok) {
+      if (isAsset(response)) {
         const copy = response.clone()
         event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)))
       }
