@@ -1,4 +1,5 @@
-import { enrichSemanticMetadata } from './enrichSemanticMetadata'
+import { memoByRef } from './memoByRef'
+import { itemThemes } from './enrichSemanticMetadata'
 
 const THEME_PHRASE = {
   'Online Income': 'building income online',
@@ -67,12 +68,6 @@ function cap(str) {
   return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
-function getThemesForItem(item) {
-  const tags = Array.isArray(item.tags) ? item.tags : []
-  const { themes } = enrichSemanticMetadata(item)
-  return [...new Set([...tags, ...themes])]
-}
-
 function groupByMonth(items) {
   const groups = {}
   for (const item of items) {
@@ -94,7 +89,7 @@ function periodLabel(key) {
 function buildThemeMap(items) {
   const map = {}
   for (const item of items) {
-    for (const theme of getThemesForItem(item)) {
+    for (const theme of itemThemes(item)) {
       if (!theme || PLATFORM_THEMES.has(theme)) continue
       map[theme] = (map[theme] || 0) + 1
     }
@@ -187,7 +182,7 @@ function changeSignals(cur, prev, olderThemes, curMap, prevMap, curLen, prevLen)
 
 const EMPTY = { periods: [] }
 
-export function buildMemoryEvolution(items) {
+export const buildMemoryEvolution = memoByRef(function buildMemoryEvolution(items) {
   if (!Array.isArray(items) || items.length < 5) return EMPTY
 
   const groups = groupByMonth(items)
@@ -244,4 +239,4 @@ export function buildMemoryEvolution(items) {
   if (meaningful.length < 2) return EMPTY
 
   return { periods: meaningful.slice(0, 6) }
-}
+})

@@ -12,6 +12,7 @@ import { buildMemoryGraph } from '../utils/buildMemoryGraph'
 import { buildMemoryRecall } from '../utils/buildMemoryRecall'
 import { buildMemoryAdvisor } from '../utils/buildMemoryAdvisor'
 import { useCompanionSession } from '../hooks/useCompanionSession'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 const PROMPTS = [
   'What have I been thinking about lately?',
@@ -27,9 +28,8 @@ function CompanionPanel({ onClose, resolveQuery, commitQuery, isReference }) {
   const debounceTimer = useRef(null)
   const inputRef = useRef(null)
 
-  useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
+  const sheetRef = useRef(null)
+  useFocusTrap(sheetRef, onClose, inputRef)
 
   function handleQueryChange(e) {
     const val = e.target.value
@@ -98,7 +98,13 @@ function CompanionPanel({ onClose, resolveQuery, commitQuery, isReference }) {
   const hasResults = debouncedQuery && companionInsight
 
   return (
-    <>
+    <div
+      ref={sheetRef}
+      className="m-companion-sheet"
+      role="dialog"
+      aria-label="Mora companion"
+      aria-modal="true"
+    >
       {/* Header */}
       <div className="m-companion-head">
         <div className="m-companion-head-left">
@@ -138,7 +144,7 @@ function CompanionPanel({ onClose, resolveQuery, commitQuery, isReference }) {
             value={queryInput}
             onChange={handleQueryChange}
             className="m-companion-input"
-            placeholder="Ask your reflections..."
+            placeholder="Ask your reflections…"
           />
           {queryInput && (
             <button
@@ -205,7 +211,7 @@ function CompanionPanel({ onClose, resolveQuery, commitQuery, isReference }) {
           </button>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -215,13 +221,6 @@ export default function FloatingCompanion() {
 
   function open() { setIsOpen(true) }
   function close() { setIsOpen(false) }
-
-  useEffect(() => {
-    if (!isOpen) return
-    function onKey(e) { if (e.key === 'Escape') close() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [isOpen])
 
   return (
     <>
@@ -240,19 +239,12 @@ export default function FloatingCompanion() {
       )}
 
       {isOpen && (
-        <div
-          className="m-companion-sheet"
-          role="dialog"
-          aria-label="Mora companion"
-          aria-modal="true"
-        >
-          <CompanionPanel
-            onClose={close}
-            resolveQuery={resolveQuery}
-            commitQuery={commitQuery}
-            isReference={isReference}
-          />
-        </div>
+        <CompanionPanel
+          onClose={close}
+          resolveQuery={resolveQuery}
+          commitQuery={commitQuery}
+          isReference={isReference}
+        />
       )}
     </>
   )

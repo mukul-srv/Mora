@@ -5,11 +5,11 @@ export function importMoraData(json) {
   try {
     parsed = JSON.parse(json)
   } catch {
-    return { ok: false, error: 'Invalid JSON — file may be corrupted.' }
+    return { ok: false, error: 'That file could not be read as a backup. It may be damaged.' }
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { ok: false, error: 'Backup must be a JSON object.' }
+    return { ok: false, error: 'That file is not a Mora backup.' }
   }
 
   const rawItems = Array.isArray(parsed.items) ? parsed.items : []

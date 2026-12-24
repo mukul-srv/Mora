@@ -1,57 +1,59 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { createJournalEntry } from '../utils/createJournalEntry'
+import { planCapture } from '../utils/planCapture'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
-function parseTags(value) {
-  return value
-    .split(/[,\s]+/)
-    .map(tag => tag.trim().replace(/^#/, ''))
-    .filter(Boolean)
-}
+// The draft lives in the parent so closing or opening a duplicate never discards typed words.
+export default function JournalComposeModal({ items, draft, onDraftChange, onClose, onCancel, onSave, onOpenExisting }) {
+  const { text, tags } = draft
+  const [notice, setNotice] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
+  const dialogRef = useRef(null)
+  const textRef = useRef(null)
+  useFocusTrap(dialogRef, onClose, textRef)
 
-export default function JournalComposeModal({ onClose, onSave }) {
-  const [text, setText] = useState('')
-  const [tags, setTags] = useState('')
+  const canSave = text.trim().length > 0
 
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+  const change = (patch) => {
+    setNotice(null)
+    onDraftChange({ ...draft, ...patch })
+  }
+
+  const handleSave = async () => {
+    if (savingRef.current) return // a second click must not keep it twice
+    savingRef.current = true
+    setSaving(true)
+    try {
+      const { item, existing } = planCapture(text, tags, items)
+      if (existing) setNotice({ existing })
+      else if (!item || !await onSave(item)) setNotice({ failed: true })
+    } catch {
+      setNotice({ failed: true })
+    } finally {
+      savingRef.current = false
+      setSaving(false)
     }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
-
-  const canSave = useMemo(() => text.trim().length > 0, [text])
-
-  const handleSave = () => {
-    const entry = createJournalEntry(text)
-    const extraTags = parseTags(tags)
-    const mergedTags = Array.from(new Set([...(entry.tags || []), ...extraTags]))
-
-    onSave({
-      ...entry,
-      tags: mergedTags,
-    })
   }
 
   return createPortal(
-    <div className="m-compose-modal-scrim" onClick={onClose}>
-      <div className="m-compose-modal" onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mora-compose-title">
+    <div className="m-compose-modal-scrim" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+      <div ref={dialogRef} className="m-compose-modal" role="dialog" aria-modal="true" aria-labelledby="mora-compose-title">
         <header className="m-compose-modal-head">
-          <span className="m-eyebrow">A THOUGHT</span>
+          <span id="mora-compose-title" className="m-eyebrow">A THOUGHT</span>
           <button type="button" onClick={onClose} className="m-compose-modal-close" aria-label="Close capture">
             <i className="ph ph-x" />
           </button>
         </header>
 
         <textarea
-          id="mora-compose-title"
-          autoFocus
+          ref={textRef}
+          aria-label="A thought, or a link to keep"
           value={text}
-          onChange={event => setText(event.target.value)}
+          onChange={event => change({ text: event.target.value })}
           placeholder="What's worth remembering?"
           rows={6}
+          readOnly={saving}
           className="m-compose-modal-textarea"
         />
 
@@ -59,17 +61,28 @@ export default function JournalComposeModal({ onClose, onSave }) {
           <i className="ph ph-hash" />
           <input
             value={tags}
-            onChange={event => setTags(event.target.value)}
+            onChange={event => change({ tags: event.target.value })}
             placeholder="add tags…"
             aria-label="Add tags"
+            readOnly={saving}
           />
         </div>
+
+        {notice?.existing ? (
+          <p role="status" className="m-compose-modal-notice">
+            Already kept.{' '}
+            <button type="button" className="m-btn m-btn-ghost" onClick={() => onOpenExisting(notice.existing.id)}>Open it</button>
+          </p>
+        ) : null}
+        {notice?.failed ? (
+          <p role="alert" className="m-compose-modal-notice">Something didn’t land. Your words are still here.</p>
+        ) : null}
 
         <footer className="m-compose-modal-foot">
           <span className="m-compose-modal-meta">Kept locally. Never sent.</span>
           <div className="m-compose-modal-actions">
-            <button type="button" className="m-btn m-btn-ghost" onClick={onClose}>Cancel</button>
-            <button type="button" className="m-btn m-btn-primary" onClick={handleSave} disabled={!canSave}>
+            <button type="button" className="m-btn m-btn-ghost" onClick={onCancel}>Cancel</button>
+            <button type="button" className="m-btn m-btn-primary" onClick={handleSave} disabled={!canSave || saving}>
               <i className="ph-fill ph-bookmark-simple" />
               Keep
             </button>

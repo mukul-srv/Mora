@@ -8,9 +8,11 @@ function showNativeNotification(status, title) {
     const nb = window.__moraNativeAndroid
     if (!nb?.showNotification) return
     if (status === 'saved') {
-      nb.showNotification('Saved to Mora ✓', title || 'Item captured')
+      nb.showNotification('Saved to Mora', title || 'Item captured')
     } else if (status === 'duplicate') {
       nb.showNotification('Already in Mora', title || 'Already saved')
+    } else if (status === 'unsupported') {
+      nb.showNotification('Mora', 'Mora keeps links and text for now.')
     } else {
       nb.showNotification('Mora capture failed', 'Open Mora to review')
     }
@@ -27,8 +29,8 @@ function scheduleMinimize() {
 export function receiveSharePayload(payload = {}) {
   try {
     const result = handleShareIntent(payload)
-    if (result.status === 'duplicate') {
-      showNativeNotification('duplicate', payload.title)
+    if (result.status === 'unsupported') {
+      showNativeNotification('unsupported')
       scheduleMinimize()
     }
     return result
@@ -42,11 +44,12 @@ export function initCapacitorBridge(onItem) {
   if (typeof onItem !== 'function') throw new Error('initCapacitorBridge: onItem must be a function')
   if (bridgeReady) return
 
-  function wrappedOnItem(moraItem) {
+  async function wrappedOnItem(moraItem) {
     let status = 'saved'
     try {
-      const result = onItem(moraItem)
+      const result = await onItem(moraItem)
       status = result?.status ?? 'saved'
+      if (status === 'failed') throw new Error('save_failed')
     } catch {
       showNativeNotification('failed', moraItem?.title)
       throw new Error('save_failed')
@@ -64,7 +67,7 @@ export function initCapacitorBridge(onItem) {
   if (typeof window !== 'undefined' && window.__moraNativeAndroid) {
     try {
       const raw = window.__moraNativeAndroid.getPendingShare()
-      if (raw) handleShareIntent(JSON.parse(raw))
+      if (raw) receiveSharePayload(JSON.parse(raw))
     } catch {}
   }
 

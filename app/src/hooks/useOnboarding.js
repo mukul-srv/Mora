@@ -1,13 +1,8 @@
-import { save } from '../utils/storage.js'
+import { load, save } from '../utils/storage.js'
 import { useState, useCallback } from 'react'
 
 function loadDismissed() {
-  try {
-    const raw = localStorage.getItem('mora_dismissed_hints')
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
+  return load('mora_dismissed_hints', {})
 }
 
 export function useOnboarding() {

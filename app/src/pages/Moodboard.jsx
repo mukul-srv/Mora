@@ -16,20 +16,14 @@ import {
 import { filterItemsAdvanced, getTopTags } from '../utils/filterItems'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
 import { OnboardingHint } from '../components/OnboardingHint'
-
-function sortMemories(memories, sort) {
-  if (sort === 'recent') {
-    return [...memories].sort((a, b) => (b.raw.createdAt || 0) - (a.raw.createdAt || 0))
-  }
-  return memories
-}
+import { groupByMood } from '../utils/groupByMood'
 
 export default function Moodboard() {
   const navigate = useNavigate()
   const { query } = useOutletContext()
   const { items, flags, resurfacedItems, resurfacingSignals, personalRecallMoments } = useApp()
   const [filter, setFilter] = useState('all')
-  const [sort, setSort] = useState('feeling')
+  const [sort, setSort] = useState('recent')
   const [activeTags, setActiveTags] = useState([])
   const [activeSource, setActiveSource] = useState(null)
 
@@ -51,21 +45,32 @@ export default function Moodboard() {
   const resurfaceBlurb = useMemo(() => {
     const { recurringThemes, dormantThemes, trendCandidates } = resurfacingSignals || {}
     if (recurringThemes?.length > 0 && trendCandidates?.length > 0) {
-      return `You've returned to ${recurringThemes[0].theme} often. These feel relevant again.`
+      return `You've returned to ${recurringThemes[0].theme.toLowerCase()} often. These feel relevant again.`
     }
     if (dormantThemes?.length > 0) {
-      return `You haven't revisited ${dormantThemes[0].theme} recently. These might reconnect you.`
+      return `You haven't revisited ${dormantThemes[0].theme.toLowerCase()} recently. These might reconnect you.`
     }
     if (recurringThemes?.length > 0) {
-      return `You've returned to ${recurringThemes[0].theme} often.`
+      return `You've returned to ${recurringThemes[0].theme.toLowerCase()} often.`
     }
-    return 'Three memories from the past, brought up by something you saved this week.'
+    return 'A few things you kept a while ago.'
   }, [resurfacingSignals])
+
+  // The panel above may already say this theme keeps returning.
+  const panelTheme = resurfaced.length === 3 && resurfaceBlurb.startsWith("You've returned to")
+    ? resurfacingSignals.recurringThemes[0].theme.toLowerCase()
+    : null
+  const moments = (personalRecallMoments || []).filter(m => m.toLowerCase() !== `you return to ${panelTheme} often.`)
 
   const filteredMemories = useMemo(() => {
     const base = filterItemsAdvanced(memories, { type: filter, tags: activeTags, source: activeSource })
-    return sortMemories(searchMemories(base, query), sort)
-  }, [memories, filter, activeTags, activeSource, query, sort])
+    return searchMemories(base, query).sort((a, b) => (b.raw.createdAt || 0) - (a.raw.createdAt || 0))
+  }, [memories, filter, activeTags, activeSource, query])
+
+  const hasMoods = useMemo(() => items.some(item => String(item.mood || '').trim()), [items])
+  const groups = hasMoods && sort === 'feeling'
+    ? groupByMood(filteredMemories)
+    : [{ mood: null, memories: filteredMemories }]
 
   const openItem = (id) => {
     navigate(`/item/${encodeURIComponent(id)}`)
@@ -97,11 +102,11 @@ export default function Moodboard() {
         </section>
       ) : null}
 
-      {personalRecallMoments && personalRecallMoments.length > 0 && (
+      {moments.length > 0 && (
         <section className="m-familiar">
           <Eyebrow color="var(--mora-ochre)">FAMILIAR THEMES</Eyebrow>
           <div className="m-familiar-moments">
-            {personalRecallMoments.map((moment, i) => (
+            {moments.map((moment, i) => (
               <p key={i} className="m-familiar-moment">{moment}</p>
             ))}
           </div>
@@ -123,24 +128,28 @@ export default function Moodboard() {
           ))}
           <TagFilterBar topTags={topTags} activeTags={activeTags} onToggle={toggleTag} />
         </div>
-        <div className="m-sort">
-          <span className="m-sort-label">arranged by</span>
-          <button
-            type="button"
-            className={`m-sort-btn${sort === 'feeling' ? ' is-active' : ''}`}
-            onClick={() => setSort('feeling')}
-          >
-            feeling
-          </button>
-          <span className="m-sort-sep">·</span>
-          <button
-            type="button"
-            className={`m-sort-btn${sort === 'recent' ? ' is-active' : ''}`}
-            onClick={() => setSort('recent')}
-          >
-            most recent
-          </button>
-        </div>
+        {hasMoods ? (
+          <div className="m-sort">
+            <span className="m-sort-label">arranged by</span>
+            <button
+              type="button"
+              className={`m-sort-btn${sort === 'feeling' ? ' is-active' : ''}`}
+              aria-pressed={sort === 'feeling'}
+              onClick={() => setSort('feeling')}
+            >
+              feeling
+            </button>
+            <span className="m-sort-sep">·</span>
+            <button
+              type="button"
+              className={`m-sort-btn${sort === 'recent' ? ' is-active' : ''}`}
+              aria-pressed={sort === 'recent'}
+              onClick={() => setSort('recent')}
+            >
+              most recent
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <ActiveFilters
@@ -152,24 +161,29 @@ export default function Moodboard() {
 
       {memories.length >= 5 && (
         <OnboardingHint hintKey="search">
-          Mora understands meaning. Try searching a mood, a theme, or a feeling — not just a word.
+          Search looks through titles, your words, private notes, collections, sources and tags.
         </OnboardingHint>
       )}
 
       {memories.length === 0 ? (
         <div className="m-empty">
-          <p>Start with something worth remembering. A song, a quote, an article you want to return to.</p>
+          <p>Nothing here yet. When you save something — a song, a quote, a half-formed idea — it’ll find a home in this room.</p>
         </div>
       ) : filteredMemories.length === 0 ? (
         <div className="m-empty">
-          <p>Nothing matches. Try a different word, or clear the filter.</p>
+          <p>Nothing matches that. Try a softer search, or clear the filter.</p>
         </div>
       ) : (
-        <div className="m-grid">
-          {filteredMemories.map(memory => (
-            <MemoryCard key={memory.id} memory={memory} onOpen={openItem} />
-          ))}
-        </div>
+        groups.map(group => (
+          <section key={group.mood || 'all'}>
+            {group.mood ? <h2 className="m-eyebrow">{group.mood}</h2> : null}
+            <div className="m-grid">
+              {group.memories.map(memory => (
+                <MemoryCard key={memory.id} memory={memory} onOpen={openItem} onSource={setActiveSource} />
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </div>
   )

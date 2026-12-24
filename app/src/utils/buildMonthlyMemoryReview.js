@@ -1,4 +1,5 @@
-import { enrichSemanticMetadata } from './enrichSemanticMetadata'
+import { memoByRef } from './memoByRef'
+import { itemThemes } from './enrichSemanticMetadata'
 
 const DAY = 86400000
 const MONTH_WINDOW = 30 * DAY
@@ -63,12 +64,6 @@ const PLATFORM_THEMES = new Set([
   'Social Media', 'Video Content', 'Visual Discovery', 'Content Creation', 'Influencer Marketing',
 ])
 
-function getThemesForItem(item) {
-  const tags = Array.isArray(item.tags) ? item.tags.map(t => t.toLowerCase()) : []
-  const { themes } = enrichSemanticMetadata(item)
-  return [...new Set([...tags, ...themes])]
-}
-
 function sourceFrequency(items) {
   const freq = {}
   for (const item of items) {
@@ -81,7 +76,7 @@ function sourceFrequency(items) {
 function buildThemeMap(items) {
   const map = {}
   for (const item of items) {
-    for (const theme of getThemesForItem(item)) {
+    for (const theme of itemThemes(item)) {
       if (!theme || PLATFORM_THEMES.has(theme)) continue
       map[theme] = (map[theme] || 0) + 1
     }
@@ -99,7 +94,7 @@ function monthLabel(items) {
 
 const EMPTY = { month: '', totalItems: 0, dominantThemes: [], dominantSources: [], journalCount: 0, observations: [] }
 
-export function buildMonthlyMemoryReview(items) {
+export const buildMonthlyMemoryReview = memoByRef(function buildMonthlyMemoryReview(items) {
   if (!Array.isArray(items) || items.length === 0) return EMPTY
 
   const now = Date.now()
@@ -185,4 +180,4 @@ export function buildMonthlyMemoryReview(items) {
     journalCount,
     observations: observations.slice(0, 5),
   }
-}
+})

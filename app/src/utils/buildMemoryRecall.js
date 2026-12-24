@@ -1,7 +1,5 @@
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 
-const _cache = new Map()
-
 const STOP = new Set([
   'a','an','the','is','was','are','were','i','me','my','what','that','this',
   'did','do','does','have','has','had','about','with','for','from','in','on',
@@ -124,9 +122,6 @@ function calcConfidence(ranked, context) {
 export function buildMemoryRecall(query, context, graph, evolution) {
   if (!query) return { response: '', recalledItems: [], confidence: 'low' }
 
-  const cacheKey = `${query}:${context?.relevantMemories?.length ?? 0}:${graph?.nodes?.length ?? 0}:${evolution?.periods?.length ?? 0}`
-  if (_cache.has(cacheKey)) return _cache.get(cacheKey)
-
   const keywords = extractKeywords(query)
   const graphNeighbors = buildGraphNeighbors(keywords, graph)
   const recentThemes = recentThemeSet(evolution)
@@ -143,8 +138,5 @@ export function buildMemoryRecall(query, context, graph, evolution) {
   const response = buildResponse(keywords, context, graph, evolution, ranked)
   const confidence = calcConfidence(ranked, context)
 
-  const result = { response, recalledItems, confidence }
-  if (_cache.size > 50) _cache.clear()
-  _cache.set(cacheKey, result)
-  return result
+  return { response, recalledItems, confidence }
 }

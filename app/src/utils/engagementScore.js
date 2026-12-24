@@ -1,3 +1,5 @@
+import { load } from './storage.js'
+
 const WEIGHTS = { open: 1, save: 2, edit: 3, dismiss: -1 }
 const HALF_LIFE_MS = 7 * 24 * 60 * 60 * 1000
 const SCORE_CAP = 8
@@ -5,12 +7,8 @@ const SCORE_CAP = 8
 export function getEngagementScore(itemId) {
   if (!itemId) return { score: 0, reasons: [] }
 
-  let events
-  try {
-    events = JSON.parse(localStorage.getItem('mora_events')) || []
-  } catch {
-    return { score: 0, reasons: [] }
-  }
+  const events = load('mora_events', [])
+  if (!Array.isArray(events)) return { score: 0, reasons: [] }
 
   const itemEvents = events.filter(e => e.itemId === itemId)
   if (!itemEvents.length) return { score: 0, reasons: [] }

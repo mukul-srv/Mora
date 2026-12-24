@@ -1,26 +1,11 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { searchItems } from '../components/MoraUI'
+import { relativeTime } from '../utils/relativeTime'
 import { groupItemsByTags } from '../utils/groupItems'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
 import { enrichSemanticMetadata } from '../utils/enrichSemanticMetadata'
-
-function relativeTimeLabel(ts) {
-  if (!ts) return ''
-  const diff = Date.now() - ts
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(diff / 3600000)
-  if (hrs < 24) return `${hrs}h ago`
-  const days = Math.floor(diff / 86400000)
-  if (days === 1) return 'yesterday'
-  if (days < 7) return `${days}d ago`
-  if (days < 30) return 'last week'
-  if (days < 90) return 'last month'
-  if (days < 365) return 'last season'
-  return 'earlier on'
-}
 
 function constellationBlurb(tag, items) {
   const sourceCounts = items.reduce((acc, item) => {
@@ -56,16 +41,10 @@ function constellationBlurb(tag, items) {
   return `A recurring thread around ${tag}, gathered from the patterns Mora has noticed in your archive.`
 }
 
-function openWithKey(e, handler) {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault()
-    handler()
-  }
-}
-
 export default function Constellations() {
   const { items, flags } = useApp()
   const navigate = useNavigate()
+  const { query } = useOutletContext()
 
   const enrichedItems = useMemo(() =>
     items.map(item => {
@@ -78,7 +57,11 @@ export default function Constellations() {
   )
 
   const groups = groupItemsByTags(enrichedItems, flags)
-  const groupEntries = Object.entries(groups).sort((a, b) => b[1].length - a[1].length)
+  const matching = new Set(searchItems(items, query).map(item => item.id))
+  const groupEntries = Object.entries(groups)
+    .map(([tag, grouped]) => [tag, grouped.filter(item => matching.has(item.id))])
+    .filter(([, grouped]) => grouped.length > 0)
+    .sort((a, b) => b[1].length - a[1].length)
 
   const handleItemClick = (id) => {
     navigate(`/item/${encodeURIComponent(id)}`)
@@ -87,11 +70,11 @@ export default function Constellations() {
   return (
     <div className="m-constellations">
       <p className="m-constellations-intro">
-        Patterns Mora has noticed in what you've saved. They form on their own - you don't have to tend them.
+        Patterns Mora has noticed in what you've saved. They form on their own — you don't have to tend them.
       </p>
 
       {groupEntries.length === 0 ? (
-        <p className="m-constellations-empty">Threads form as you keep saving. Mora will notice the patterns on its own — you don&apos;t have to tend them.</p>
+        <p className="m-constellations-empty">{query.trim() ? 'Nothing matches that. Try a softer search.' : 'No threads yet. They’ll appear as you keep more.'}</p>
       ) : (
         groupEntries.map(([tag, groupedItems]) => (
           <section key={tag} className="m-constellation">
@@ -104,15 +87,11 @@ export default function Constellations() {
 
             <ul className="m-constellation-list">
               {groupedItems.map(item => (
-                <li
-                  key={item.id}
-                  onClick={() => handleItemClick(item.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => openWithKey(e, () => handleItemClick(item.id))}
-                >
-                  <span className="m-cl-time">{relativeTimeLabel(item.createdAt)}</span>
-                  <span className="m-cl-title">{buildDisplayMemory(item).displayTitle}</span>
+                <li key={item.id}>
+                  <span className="m-cl-time">{relativeTime(item.createdAt)}</span>
+                  <button type="button" className="m-cl-title m-card-open" onClick={() => handleItemClick(item.id)}>
+                    {buildDisplayMemory(item).displayTitle}
+                  </button>
                   <span className="m-cl-source">{item.source || 'web'}</span>
                 </li>
               ))}

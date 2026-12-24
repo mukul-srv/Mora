@@ -8,14 +8,18 @@ const routeMeta = {
   '/nudge':          { eyebrow: "TODAY'S WALL",                   title: 'A little from before' },
   '/archive':        { eyebrow: 'REFLECTIONS',                    title: 'A look back'          },
   '/timeline':       { eyebrow: 'YOUR TIMELINE',                  title: 'Month by month'       },
-  '/sources':        { eyebrow: 'WHERE YOUR MEMORIES COME FROM',  title: 'Sources'              },
+  '/sources':        { eyebrow: 'WHERE YOUR MEMORIES COME FROM',  title: 'Ways in'              },
   '/settings':       { eyebrow: 'A QUIET PLACE',                  title: 'Settings'             },
   '/item':           { eyebrow: null,                             title: 'Reading'              },
-  '/add':            { eyebrow: 'A THOUGHT',                      title: 'Capture a thought'    },
+  '/item/edit':      { eyebrow: null,                             title: 'Editing'              },
 }
 
+// Pages that list memories and filter them by the query.
+const SEARCHABLE = ['/moodboard', '/constellations', '/archive', '/timeline']
+
 const overflowItems = [
-  { to: '/sources',  icon: 'link-simple', label: 'Sources'  },
+  { to: '/nudge',    icon: 'hourglass-medium', label: 'Memory Wall' },
+  { to: '/sources',  icon: 'link-simple', label: 'Ways in'  },
   { to: '/settings', icon: 'gear-six',    label: 'Settings' },
 ]
 
@@ -24,7 +28,10 @@ export default function TopBar({ query, onQueryChange }) {
   const { items } = useApp()
   const [overflowOpen, setOverflowOpen] = useState(false)
 
-  const meta = routeMeta[location.pathname.startsWith('/item/') ? '/item' : location.pathname] || { eyebrow: null, title: 'Mora' }
+  const routeKey = location.pathname.startsWith('/item/')
+    ? (location.pathname.endsWith('/edit') ? '/item/edit' : '/item')
+    : location.pathname
+  const meta = routeMeta[routeKey] || { eyebrow: null, title: 'Mora' }
   const count = location.pathname === '/moodboard' ? items.length : null
 
   function closeOverflow() { setOverflowOpen(false) }
@@ -41,8 +48,10 @@ export default function TopBar({ query, onQueryChange }) {
             </span>
           )}
           <h1 className="m-page-title">{meta.title}</h1>
-          {typeof count === 'number' ? <span className="m-count">{count} kept</span> : null}
+          {typeof count === 'number' ? <span className="m-count">{count ? `${count} kept` : 'Nothing kept yet.'}</span> : null}
         </div>
+
+        <Link to="/settings" className="m-avatar" title="Settings" aria-label="Open settings" />
 
         {/* overflow menu — hidden on desktop, visible on mobile */}
         <div className="m-topbar-overflow">
@@ -82,18 +91,19 @@ export default function TopBar({ query, onQueryChange }) {
         </div>
       </div>
 
-      <div className="m-topbar-right">
-        <div className="m-search" role="search">
-          <i className="ph ph-magnifying-glass" />
-          <input
-            value={query}
-            onChange={e => onQueryChange(e.target.value)}
-            placeholder="Find a memory…"
-            aria-label="Search memories"
-          />
+      {SEARCHABLE.includes(location.pathname) ? (
+        <div className="m-topbar-right">
+          <div className="m-search" role="search">
+            <i className="ph ph-magnifying-glass" />
+            <input
+              value={query}
+              onChange={e => onQueryChange(e.target.value)}
+              placeholder="Find a memory…"
+              aria-label="Search memories"
+            />
+          </div>
         </div>
-        <Link to="/settings" className="m-avatar" title="Settings" aria-label="Open settings" />
-      </div>
+      ) : null}
     </header>
   )
 }

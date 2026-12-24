@@ -1,4 +1,5 @@
-import { enrichSemanticMetadata } from './enrichSemanticMetadata'
+import { memoByRef } from './memoByRef'
+import { itemThemes } from './enrichSemanticMetadata'
 import { buildMemoryEvolution } from './buildMemoryEvolution'
 import { buildResurfacingSignals } from './buildResurfacingSignals'
 
@@ -65,16 +66,10 @@ function phrase(theme) {
   return THEME_PHRASE[theme] || theme.toLowerCase()
 }
 
-function getThemesForItem(item) {
-  const tags = Array.isArray(item.tags) ? item.tags : []
-  const { themes } = enrichSemanticMetadata(item)
-  return [...new Set([...tags, ...themes])]
-}
-
 function buildThemeMap(items) {
   const map = {}
   for (const item of items) {
-    for (const theme of getThemesForItem(item)) {
+    for (const theme of itemThemes(item)) {
       if (!theme || PLATFORM_THEMES.has(theme)) continue
       map[theme] = (map[theme] || 0) + 1
     }
@@ -113,7 +108,7 @@ const EMPTY = {
   observations: [],
 }
 
-export function buildYearlyMemoryReview(items) {
+export const buildYearlyMemoryReview = memoByRef(function buildYearlyMemoryReview(items) {
   if (!Array.isArray(items) || items.length < 5) return EMPTY
 
   const now = Date.now()
@@ -208,4 +203,4 @@ export function buildYearlyMemoryReview(items) {
     strongestPeriod,
     observations: observations.slice(0, 6),
   }
-}
+})

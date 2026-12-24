@@ -1,4 +1,4 @@
-import { newId } from './newId.js'
+import { newId } from '../../../shared/capture.js'
 /**
  * Schema migration utility
  * Ensures old items are compatible with the latest schema

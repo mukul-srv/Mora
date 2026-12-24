@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 // topic lifting: raw word → theme string(s) or null (null = suppress filler)
 const TOPIC_LIFT = {
   // filler / noise
@@ -169,6 +170,8 @@ const TOPIC_LIFT = {
   spirituality: 'Spirituality',
 }
 
+const THEME_NAMES = new Map(Object.values(TOPIC_LIFT).flat().filter(Boolean).map(t => [t.toLowerCase(), t]))
+
 // words mapping to null — exported for tagFreq filtering
 export const FILLER_WORDS = new Set(
   Object.entries(TOPIC_LIFT)
@@ -282,13 +285,8 @@ function buildCleanDescription(raw) {
     .slice(0, 200)
 }
 
-const _cache = new Map()
-
-export function enrichSemanticMetadata(item) {
+export const enrichSemanticMetadata = memoByRef(function enrichSemanticMetadata(item) {
   if (!item) return { entities: [], themes: [], cleanTitle: '', cleanDescription: '', titleTransformed: false }
-
-  const cacheKey = item.id ? `${item.id}:${item.updatedAt || item.createdAt || 0}` : null
-  if (cacheKey && _cache.has(cacheKey)) return _cache.get(cacheKey)
 
   const rawTitle = item.title || ''
   const rawDesc = item.description || item.body || ''
@@ -304,10 +302,14 @@ export function enrichSemanticMetadata(item) {
   const titleTransformed = cleanTitle !== rawTitle.trim()
   const cleanDescription = buildCleanDescription(rawDesc)
 
-  const result = { entities, themes, cleanTitle, cleanDescription, titleTransformed }
-  if (cacheKey) {
-    if (_cache.size > 1000) _cache.clear()
-    _cache.set(cacheKey, result)
-  }
-  return result
+  return { entities, themes, cleanTitle, cleanDescription, titleTransformed }
+})
+
+// Tags and lifted themes, one spelling each, so "reading" and "Reading" count once.
+export function itemThemes(item) {
+  const tags = Array.isArray(item.tags) ? item.tags : []
+  const names = [...tags, ...enrichSemanticMetadata(item).themes]
+    .map(name => String(name || '').toLowerCase())
+    .map(key => THEME_NAMES.get(key) || key)
+  return [...new Set(names)]
 }

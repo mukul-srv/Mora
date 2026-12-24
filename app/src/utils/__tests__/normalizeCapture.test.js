@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { inferTitle, inferSource, normalizeItem, isValidThumbnailUrl } from '../normalizeCapture'
+import { inferTitle, normalizeItem } from '../normalizeCapture'
+import { inferSource, inferPlatform, isValidThumbnailUrl } from '../../../../shared/capture.js'
 import { captureItem } from '../captureItem'
 
 // --- inferTitle ---
@@ -332,5 +333,31 @@ describe('captureItem — url-less items', () => {
     const item = captureItem({ url: 'https://example.com/', title: '' })
     expect(item).not.toBe(null)
     expect(item.url).toBe('https://example.com/')
+  })
+})
+
+describe('editing an existing item', () => {
+  const kept = { id: 'a', title: 'A', source: 'mora', type: 'journal', body: 'old', description: 'd', metadata: { origin: 'extension' } }
+
+  it('keeps the original origin and any words the form did not touch', () => {
+    const edited = captureItem({ title: 'B' }, kept)
+    expect(edited.metadata.origin).toBe('extension')
+    expect(edited).toMatchObject({ body: 'old', description: 'd' })
+  })
+
+  it('stores rewritten and emptied words', () => {
+    expect(captureItem({ title: 'B', body: 'new' }, kept).body).toBe('new')
+    expect(captureItem({ title: 'B', body: '' }, kept).body).toBe('')
+  })
+})
+
+describe('inferPlatform', () => {
+  it('matches whole domains, not look-alikes', () => {
+    expect(inferPlatform('https://netflix.com/title/1')).toBe(null)
+    expect(inferPlatform('https://www.dropbox.com/s/a')).toBe(null)
+    expect(inferPlatform('https://mobile.x.com/a')).toBe('x')
+    expect(inferPlatform('https://in.pinterest.com/pin/1')).toBe('pinterest')
+    expect(inferPlatform('https://www.pinterest.co.uk/pin/1')).toBe('pinterest')
+    expect(inferPlatform('https://pin.it/abc')).toBe('pinterest')
   })
 })

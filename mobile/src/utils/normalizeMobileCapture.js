@@ -1,31 +1,4 @@
-import { safeParseUrl, inferPlatform, inferSource, inferType, isValidThumbnailUrl } from './urlUtils.js'
-
-const STOPWORDS = new Set([
-  'the','and','for','with','this','that','from','you','your','are','was',
-  'its','has','had','not','but','they','will','can','all','more','have',
-  'been','what','how','when','who','which','into','about','than','also',
-])
-
-const PLATFORM_TITLE_FALLBACKS = {
-  youtube: 'YouTube Video',
-  spotify: 'Spotify Track',
-  instagram: 'Instagram Post',
-  pinterest: 'Pinterest Pin',
-  x: 'X Post',
-  linkedin: 'LinkedIn Post',
-  medium: 'Medium Article',
-}
-
-function extractTags(text) {
-  if (!text || typeof text !== 'string') return []
-  return [...new Set(
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter(w => w.length >= 3 && !STOPWORDS.has(w))
-  )].slice(0, 5)
-}
+import { safeParseUrl, inferPlatform, inferSource, inferType, isValidThumbnailUrl, extractTags, newId, PLATFORM_FALLBACKS } from '../../../shared/capture.js'
 
 /**
  * normalizeMobileCapture(input)
@@ -59,7 +32,7 @@ export function normalizeMobileCapture(input = {}) {
   const resolvedTitle =
     title?.trim() ||
     (text ? text.slice(0, 80).trim() : null) ||
-    PLATFORM_TITLE_FALLBACKS[source] ||
+    PLATFORM_FALLBACKS[source] ||
     'Saved Link'
 
   const thumbnail = isValidThumbnailUrl(inputThumbnail) ? inputThumbnail : ''
@@ -73,7 +46,7 @@ export function normalizeMobileCapture(input = {}) {
   if (artist)  extraMeta.artist  = artist
 
   return {
-    id: globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+    id: newId(),
     title: resolvedTitle,
     url: url || null,
     source,

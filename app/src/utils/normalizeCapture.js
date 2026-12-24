@@ -1,79 +1,13 @@
-import { newId } from './newId.js'
+import {
+  newId, isValidThumbnailUrl, safeParseUrl, inferPlatform, inferSource, inferType, extractTags, PLATFORM_FALLBACKS,
+} from '../../../shared/capture.js'
 import { normalizeTag } from './filterItems'
-
-export function isValidThumbnailUrl(url) {
-  if (!url || typeof url !== 'string') return false
-  return url.startsWith('http://') || url.startsWith('https://')
-}
-
-export function safeParseUrl(url) {
-  if (!url || typeof url !== 'string') return null
-  try {
-    return new URL(url)
-  } catch {
-    return null
-  }
-}
-
-export function inferPlatform(url) {
-  const parsed = safeParseUrl(url)
-  if (!parsed) return null
-
-  const hostname = parsed.hostname.toLowerCase()
-
-  if (hostname.includes('youtube.com') || hostname.includes('youtu.be')) return 'youtube'
-  if (hostname.includes('spotify.com')) return 'spotify'
-  if (hostname.includes('instagram.com')) return 'instagram'
-  if (hostname.includes('pinterest.com')) return 'pinterest'
-  if (hostname.includes('x.com') || hostname.includes('twitter.com')) return 'x'
-  if (hostname.includes('linkedin.com')) return 'linkedin'
-  if (hostname.includes('medium.com')) return 'medium'
-
-  return null
-}
-
-export function inferSource(url) {
-  const platform = inferPlatform(url)
-  if (platform) return platform
-
-  const parsed = safeParseUrl(url)
-  if (!parsed) return 'manual'
-
-  const hostname = parsed.hostname.toLowerCase()
-  const domain = hostname.replace(/^www\./, '').split('.')[0]
-
-  return domain || 'manual'
-}
-
-export function inferType(source) {
-  const typeMap = {
-    youtube: 'video',
-    spotify: 'song',
-    instagram: 'post',
-    pinterest: 'image',
-    x: 'post',
-    linkedin: 'post',
-    medium: 'article',
-  }
-
-  return typeMap[source] || 'link'
-}
 
 // Site-name-only titles that carry no useful information
 const SITE_NAME_TITLES = new Set([
   'youtube', 'pinterest', 'instagram', 'spotify', 'twitter', 'x',
   'tiktok', 'linkedin', 'facebook', 'reddit', 'medium', 'home', 'untitled',
 ])
-
-const PLATFORM_FALLBACKS = {
-  youtube: 'YouTube Video',
-  spotify: 'Spotify Track',
-  instagram: 'Instagram Post',
-  pinterest: 'Pinterest Pin',
-  x: 'X Post',
-  linkedin: 'LinkedIn Post',
-  medium: 'Medium Article',
-}
 
 function isSuppressedTitle(title, source, url) {
   const lower = title.toLowerCase()
@@ -181,23 +115,6 @@ export function inferTitle(url, source, userTitle) {
   return 'Saved Link'
 }
 
-const STOPWORDS = new Set([
-  'the','and','for','with','this','that','from','you','your','are','was',
-  'its','has','had','not','but','they','will','can','all','more','have',
-  'been','what','how','when','who','which','into','about','than','also',
-])
-
-export function extractTags(text) {
-  if (!text || typeof text !== 'string') return []
-  return [...new Set(
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter(w => w.length >= 3 && !STOPWORDS.has(w))
-  )].slice(0, 5)
-}
-
 export function normalizeTags(tagsInput) {
   if (Array.isArray(tagsInput)) {
     return tagsInput
@@ -234,7 +151,10 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
   const textBlob = [formData.title, formData.description, formData.source, formData.selectedText]
     .filter(Boolean).join(' ')
   const autoTags = extractTags(textBlob)
-  const tags = [...new Set([...manualTags, ...autoTags.filter(t => !manualTags.includes(t))])].slice(0, 8)
+  // Editing keeps exactly the tags in the field; only new captures get auto-tags
+  const tags = isEditing
+    ? (formData.tags === undefined ? existingItem.tags || [] : manualTags)
+    : [...new Set([...manualTags, ...autoTags])].slice(0, 8)
 
   return {
     id: isEditing ? existingItem.id : newId(),
@@ -243,10 +163,10 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
     source: source || 'web',
     type,
     thumbnail: (!clearThumbnail && [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.thumbnail].find(isValidThumbnailUrl)) || "",
-    description: formData.description || existingItem?.description || "",
+    description: (isEditing ? formData.description ?? existingItem.description : formData.description) || "",
     tags,
     mood: formData.mood?.trim() || null,
-    body: formData.body || (isEditing ? existingItem.body : '') || '',
+    body: (isEditing ? formData.body ?? existingItem.body : formData.body) || '',
     createdAt: isEditing ? existingItem.createdAt : now,
     updatedAt: isEditing ? now : null,
     externalId: formData.externalId ?? null,
@@ -257,7 +177,7 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
     metadata: {
       ...(existingItem?.metadata || {}),
       thumbnail: (!clearThumbnail && [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.metadata?.thumbnail].find(isValidThumbnailUrl)) || null,
-      description: formData.description || existingItem?.metadata?.description || "",
+      description: (isEditing ? formData.description ?? existingItem.metadata?.description : formData.description) || "",
       source: source || existingItem?.metadata?.source || "",
       type: type || existingItem?.metadata?.type || "",
       platform: inferPlatform(formData.url) || existingItem?.metadata?.platform || null,

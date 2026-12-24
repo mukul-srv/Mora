@@ -1,4 +1,4 @@
-import { safeParseUrl } from './urlUtils.js'
+import { safeParseUrl } from '../../../shared/capture.js'
 
 function extractVideoId(parsed) {
   if (!parsed) return null

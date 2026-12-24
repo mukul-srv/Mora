@@ -1,8 +1,8 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { OnboardingHint } from '../components/OnboardingHint'
-import { MemoryCard, mapItemToMemory } from '../components/MoraUI'
+import { MemoryCard, mapItemToMemory, searchItems } from '../components/MoraUI'
 import { buildArchiveEvolution } from '../utils/buildArchiveEvolution'
 import { buildMemoryEvolution } from '../utils/buildMemoryEvolution'
 import { buildMemoryReview } from '../utils/buildMemoryReview'
@@ -22,10 +22,21 @@ function sparklineSentence(weeklyGrowth) {
   return 'Your saving rhythm has been steady.'
 }
 
+const PROMPTS = [
+  'What have I been thinking about lately?',
+  'Show startup memories',
+  'What else related to that?',
+]
+
 export default function Archive() {
   const { items, memoryStats, memoryInsights } = useApp()
   const { total, journals, collections, topSource, topTag, weeklyGrowth } = memoryStats
   const navigate = useNavigate()
+  const { query } = useOutletContext()
+  const found = useMemo(
+    () => query.trim() ? searchItems(items, query).map(item => mapItemToMemory(item)) : null,
+    [items, query]
+  )
   const [queryInput, setQueryInput] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const debounceTimer = useRef(null)
@@ -36,6 +47,12 @@ export default function Archive() {
     setQueryInput(val)
     clearTimeout(debounceTimer.current)
     debounceTimer.current = setTimeout(() => setDebouncedQuery(val.trim()), 250)
+  }
+
+  function applyPrompt(prompt) {
+    clearTimeout(debounceTimer.current)
+    setQueryInput(prompt)
+    setDebouncedQuery(prompt)
   }
 
   function openItem(id) { navigate(`/item/${encodeURIComponent(id)}`) }
@@ -82,8 +99,8 @@ export default function Archive() {
   if (total === 0) {
     return (
       <div className="m-archive">
-        <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 16 }}>Your Memory</span>
-        <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)' }}>
+        <span className="m-eyebrow" style={{ marginBottom: 16 }}>Your Memory</span>
+        <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-2)' }}>
           Nothing to reflect on yet. Save things that interest you, and Mora will begin to see patterns.
         </p>
       </div>
@@ -104,12 +121,27 @@ export default function Archive() {
         Your reflections grow richer over time. The patterns Mora notices here are personal to you.
       </OnboardingHint>
 
-      <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 16 }}>Your Memory</span>
+      <span className="m-eyebrow" style={{ marginBottom: 16 }}>Your Memory</span>
+
+      {found ? (
+        <div className="m-archive-insights">
+          {found.length === 0 ? (
+            <p className="m-archive-insight">Nothing matches that. Try a softer search.</p>
+          ) : (
+            <div className="m-grid">
+              {found.map(memory => (
+                <MemoryCard key={memory.id} memory={memory} onOpen={openItem} />
+              ))}
+            </div>
+          )}
+          {rule}
+        </div>
+      ) : null}
 
       <p className="m-archive-stat">
-        {total} memories
-        {' · '}{journals} journals
-        {' · '}{collections} collections
+        {total} {total === 1 ? 'memory' : 'memories'}
+        {' · '}{journals} {journals === 1 ? 'journal' : 'journals'}
+        {' · '}{collections} {collections === 1 ? 'collection' : 'collections'}
         {topSource ? ` · Top source: ${topSource.source}` : null}
         {topTag ? ` · Top theme: ${topTag.tag}` : null}
       </p>
@@ -117,7 +149,7 @@ export default function Archive() {
       {rule}
 
       <div className="m-archive-activity">
-        <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 4 }}>Activity</span>
+        <span className="m-eyebrow" style={{ marginBottom: 4 }}>Activity</span>
         {!allZero && (
           <svg className="m-archive-sparkline" viewBox="0 0 280 28" preserveAspectRatio="none">
             <polyline points={points} stroke="var(--mora-ochre)" strokeWidth="1.5" fill="none" />
@@ -129,12 +161,12 @@ export default function Archive() {
       {rule}
 
       <div className="m-archive-insights">
-        <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 20 }}>Mora Companion</span>
+        <span className="m-eyebrow" style={{ marginBottom: 20 }}>Mora Companion</span>
         {!debouncedQuery && (
           <div style={{ marginBottom: 16 }}>
-            <p className="m-archive-insight" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)', marginBottom: 4 }}>What have I been thinking about lately?</p>
-            <p className="m-archive-insight" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)', marginBottom: 4 }}>Show startup memories</p>
-            <p className="m-archive-insight" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)' }}>What else related to that?</p>
+            {PROMPTS.map(p => (
+              <button key={p} type="button" className="m-archive-prompt" onClick={() => applyPrompt(p)}>{p}</button>
+            ))}
           </div>
         )}
         <div className="m-search" style={{ width: '100%', maxWidth: 400, boxSizing: 'border-box' }}>
@@ -143,18 +175,18 @@ export default function Archive() {
             type="text"
             value={queryInput}
             onChange={handleQueryChange}
-            placeholder="Ask your reflections..."
+            placeholder="Ask your reflections…"
           />
         </div>
         {debouncedQuery && companionInsight && (
           <div style={{ marginTop: 24 }}>
-            <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 12, display: 'block' }}>Mora Noticed</span>
+            <span className="m-eyebrow" style={{ marginBottom: 12, display: 'block' }}>Mora Noticed</span>
             {companionInsight.response && (
               <p className="m-archive-insight">{companionInsight.response}</p>
             )}
             {queryMemories.length > 0 && (
               <>
-                <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginTop: 20, marginBottom: 16, display: 'block' }}>Related Memories</span>
+                <span className="m-eyebrow" style={{ marginTop: 20, marginBottom: 16, display: 'block' }}>Related Memories</span>
                 <div className="m-grid">
                   {queryMemories.map(memory => (
                     <MemoryCard key={memory.id} memory={memory} onOpen={openItem} />
@@ -170,7 +202,7 @@ export default function Archive() {
         <>
           {rule}
           <div className="m-archive-insights">
-            <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 20 }}>This Week in Your Mind</span>
+            <span className="m-eyebrow" style={{ marginBottom: 20 }}>This week</span>
             {memoryReview.observations.map((obs, i) => (
               <p key={i} className="m-archive-insight">{obs}</p>
             ))}
@@ -182,9 +214,9 @@ export default function Archive() {
         <>
           {rule}
           <div className="m-archive-insights">
-            <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 8 }}>This Month in Your Mind</span>
+            <span className="m-eyebrow" style={{ marginBottom: 8 }}>This month</span>
             {monthlyReview.month && (
-              <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)', marginBottom: 16 }}>{monthlyReview.month}</p>
+              <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-2)', marginBottom: 16 }}>{monthlyReview.month}</p>
             )}
             {monthlyReview.observations.map((obs, i) => (
               <p key={i} className="m-archive-insight">{obs}</p>
@@ -197,10 +229,10 @@ export default function Archive() {
         <>
           {rule}
           <div className="m-archive-insights">
-            <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 20 }}>Evolution of your mind</span>
+            <span className="m-eyebrow" style={{ marginBottom: 20 }}>How things have moved</span>
             {memoryEvolution.periods.map((p, i) => (
               <div key={i} style={{ marginBottom: 20 }}>
-                <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)', marginBottom: 6 }}>{p.period}</p>
+                <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-2)', marginBottom: 6 }}>{p.period}</p>
                 {p.changeSignals.map((sig, j) => (
                   <p key={j} className="m-archive-insight">{sig}</p>
                 ))}
@@ -217,8 +249,8 @@ export default function Archive() {
         <>
           {rule}
           <div className="m-archive-insights">
-            <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 8 }}>This Year in Your Mind</span>
-            <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-3)', marginBottom: 16 }}>{yearlyReview.year}</p>
+            <span className="m-eyebrow" style={{ marginBottom: 8 }}>This year</span>
+            <p className="m-archive-stat" style={{ fontStyle: 'italic', color: 'var(--mora-ink-2)', marginBottom: 16 }}>{yearlyReview.year}</p>
             {yearlyReview.observations.map((obs, i) => (
               <p key={i} className="m-archive-insight">{obs}</p>
             ))}
@@ -229,7 +261,7 @@ export default function Archive() {
       {rule}
 
       <div className="m-archive-insights">
-        <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 20 }}>What Your Reflections Say</span>
+        <span className="m-eyebrow" style={{ marginBottom: 20 }}>What Your Reflections Say</span>
         {memoryInsights.map((insight, i) => (
           <p key={i} className="m-archive-insight">{insight}</p>
         ))}
@@ -239,7 +271,7 @@ export default function Archive() {
         <>
           {rule}
           <div className="m-archive-insights">
-            <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 20 }}>Reflections Evolution</span>
+            <span className="m-eyebrow" style={{ marginBottom: 20 }}>What has shifted</span>
             {archiveEvolution.shifts.map((shift, i) => (
               <p key={i} className="m-archive-insight">{shift}</p>
             ))}

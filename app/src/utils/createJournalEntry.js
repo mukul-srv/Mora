@@ -1,5 +1,4 @@
-import { newId } from './newId.js'
-import { extractTags } from './normalizeCapture.js'
+import { newId, extractTags } from '../../../shared/capture.js'
 
 const STOPWORDS = new Set([
   'the','and','for','with','this','that','from','you','your','are','was',

@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { getContext } from '../utils/getContext'
 import { scoreItems } from '../utils/scoreItems'
 import { selectNudges } from '../utils/selectNudges'
-import { Eyebrow, Rule, SourceChip, formatRelativeTime, mapItemToMemory } from '../components/MoraUI'
+import { Eyebrow, Rule, SourceChip, mapItemToMemory } from '../components/MoraUI'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
 import { OnboardingHint } from '../components/OnboardingHint'
 
@@ -63,14 +63,14 @@ export default function NudgeCenter() {
       {featured ? (
         <p className="m-wall-blurb">{greetingLine()}</p>
       ) : items.length === 0 ? (
-        <p className="m-wall-empty">Add something to your archive and Mora will begin surfacing memories in its own time.</p>
+        <p className="m-wall-empty">Keep something, and Mora will bring it back in its own time.</p>
       ) : (
         <p className="m-wall-empty">Quiet day. Nothing to bring up — yet.</p>
       )}
 
       {items.length > 0 && (
         <OnboardingHint hintKey="journal">
-          You can write directly in Mora. Use the compose button to capture a thought before it fades.
+          You can write here too. Capture a thought keeps it before it fades.
         </OnboardingHint>
       )}
 
@@ -81,22 +81,15 @@ export default function NudgeCenter() {
             return (
               <article
                 className="m-wall-card"
-                onClick={() => openItem(featured.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={event => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    openItem(featured.id)
-                  }
-                }}
               >
                 <Eyebrow color="var(--mora-ember)">{featuredLabel(featured.reasons)}</Eyebrow>
-                <h2 className="m-wall-card-title">”{ft}”</h2>
+                <h2 className="m-wall-card-title">
+                  <button type="button" className="m-card-open" onClick={() => openItem(featured.id)}>“{ft}”</button>
+                </h2>
                 {fd ? <p className="m-wall-card-body">{fd}</p> : null}
                 <div className="m-wall-card-foot">
                   <SourceChip source={featured.source} />
-                  <span className="m-wall-when">{featured.time || formatRelativeTime(featured.raw.createdAt)}</span>
+                  <span className="m-wall-when">{featured.time}</span>
                 </div>
               </article>
             )
@@ -112,22 +105,15 @@ export default function NudgeCenter() {
                   <article
                     key={memory.id}
                     className="m-wall-secondary"
-                    onClick={() => openItem(memory.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={event => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        openItem(memory.id)
-                      }
-                    }}
                   >
                     <Eyebrow dot={false}>{featuredLabel(memory.reasons)}</Eyebrow>
-                    <h3 className="m-wall-secondary-title">{mt}</h3>
+                    <h3 className="m-wall-secondary-title">
+                      <button type="button" className="m-card-open" onClick={() => openItem(memory.id)}>{mt}</button>
+                    </h3>
                     {md ? <p className="m-wall-secondary-body">{md}</p> : null}
                     <div className="m-wall-secondary-foot">
                       <SourceChip source={memory.source} />
-                      <span className="m-wall-when">{memory.time || formatRelativeTime(memory.raw.createdAt)}</span>
+                      <span className="m-wall-when">{memory.time}</span>
                     </div>
                   </article>
                 )

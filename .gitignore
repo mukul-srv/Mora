@@ -84,3 +84,7 @@ mobile/capacitor-cordova-android-plugins/
 # Signing keys anywhere
 **/*.jks
 **/*.keystore
+
+# Smoke test output
+test-results/
+playwright-report/

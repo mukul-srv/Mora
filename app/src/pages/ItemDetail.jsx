@@ -1,51 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { relativeTime } from '../utils/relativeTime'
 import { logEvent } from '../utils/eventLogger'
 import { getRelatedItems } from '../utils/getRelatedItems'
 import { generateItemSummary } from '../utils/generateItemSummary'
 import { hasPrivateContext } from '../utils/hasPrivateContext'
 import { enrichMemoryMetadata } from '../utils/enrichMemoryMetadata'
 import { buildMemoryNarrative } from '../utils/buildMemoryNarrative'
+import { SourceChip } from '../components/MoraUI'
 
 const CAPTURE_LABEL = { video: 'Video', audio: 'Audio', article: 'Article', image: 'Image', note: 'Note' }
-
-const SOURCE_COLOR = {
-  spotify: 'moss',
-  pinterest: 'ember',
-  youtube: 'ochre',
-  instagram: 'ember',
-  'mora · journal': 'indigo',
-  manual: 'ink',
-  web: 'ink',
-  mora: 'indigo',
-  nytimes: 'ink',
-  'are.na': 'ink',
-  google: 'ink',
-}
-
-function SourceChip({ source }) {
-  const c = SOURCE_COLOR[(source || '').toLowerCase()] || 'ink'
-  return (
-    <span className={'m-source m-source-' + c}>
-      <span className="m-source-dot" />
-      {source}
-    </span>
-  )
-}
-
-function relativeTime(ts) {
-  if (!ts) return ''
-  const diff = Date.now() - ts
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(diff / 3600000)
-  if (hrs < 24) return `${hrs}h ago`
-  const days = Math.floor(diff / 86400000)
-  if (days === 1) return 'yesterday'
-  return `${days}d ago`
-}
 
 function platformLabel(source) {
   const s = (source || '').toLowerCase()
@@ -84,11 +49,6 @@ function DetailFigure({ item, onOpenLink, onBrokenThumb }) {
     <figure
       className="m-detail-figure"
       style={figureStyle}
-      onClick={() => onOpenLink(item.url)}
-      role={item.url ? 'button' : undefined}
-      tabIndex={item.url ? 0 : undefined}
-      aria-label={item.url ? 'Open original link' : undefined}
-      onKeyDown={item.url ? e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpenLink(item.url)) : undefined}
     >
       {hasThumb ? (
         <img
@@ -109,6 +69,9 @@ function DetailFigure({ item, onOpenLink, onBrokenThumb }) {
       )}
       {platform && <span className="m-detail-figure-badge">{platform}</span>}
       <figcaption>{figureLabel(item)} · {relativeTime(item.createdAt)}</figcaption>
+      {item.url && (
+        <button type="button" className="m-detail-figure-open" aria-label="Open original link" onClick={() => onOpenLink(item.url)} />
+      )}
     </figure>
   )
 }
@@ -138,6 +101,8 @@ export default function ItemDetail() {
   const [collectionValue, setCollectionValue] = useState('')
   const [isEditingCollection, setIsEditingCollection] = useState(false)
   const [thumbFailed, setThumbFailed] = useState(false)
+  // Holds the id being let go, so the question never carries over to another memory.
+  const [confirmingId, setConfirmingId] = useState(null)
 
   useEffect(() => {
     if (!item) return
@@ -202,10 +167,8 @@ export default function ItemDetail() {
   }
 
   const handleDelete = () => {
-    if (confirm('Let go of this memory?')) {
-      deleteItem(item.id)
-      navigate('/moodboard')
-    }
+    deleteItem(item.id)
+    navigate('/moodboard')
   }
 
   return (
@@ -276,12 +239,24 @@ export default function ItemDetail() {
             <i className="ph ph-arrow-up-right" /> Open original
           </button>
         )}
-        <button className="m-btn m-btn-ghost" onClick={() => navigate(`/add?id=${item.id}`)}>
+        <button className="m-btn m-btn-ghost" onClick={() => navigate(`/item/${encodeURIComponent(item.id)}/edit`)}>
           <i className="ph ph-pencil-simple" /> Edit
         </button>
-        <button className="m-btn m-btn-ghost m-detail-delete" onClick={handleDelete}>
-          <i className="ph ph-trash" /> Let it go
-        </button>
+        {confirmingId === item.id ? (
+          <div className="m-detail-confirm" role="group" aria-label="Let go of this memory?">
+            <span>Let go of this memory?</span>
+            <button type="button" autoFocus className="m-btn m-btn-secondary" onClick={() => setConfirmingId(null)}>
+              Keep it
+            </button>
+            <button type="button" className="m-btn m-btn-ghost m-detail-delete" onClick={handleDelete}>
+              Yes, let it go
+            </button>
+          </div>
+        ) : (
+          <button className="m-btn m-btn-ghost m-detail-delete" onClick={() => setConfirmingId(item.id)}>
+            <i className="ph ph-trash" /> Let it go
+          </button>
+        )}
       </div>
 
       {itemTags.length > 0 && (
@@ -406,18 +381,16 @@ export default function ItemDetail() {
             {relatedItems.map(rel => {
               const relMeta = enrichMemoryMetadata(rel)
               return (
-                <div
+                <button
+                  type="button"
                   key={rel.id}
                   className="m-related-item"
                   onClick={() => handleRelatedClick(rel)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), handleRelatedClick(rel))}
                 >
                   <span className="m-related-time">{relativeTime(rel.createdAt)}</span>
                   <span className="m-related-title">{relMeta.displayTitle}</span>
                   <span className="m-related-source">{relMeta.sourceLabel}</span>
-                </div>
+                </button>
               )
             })}
           </div>

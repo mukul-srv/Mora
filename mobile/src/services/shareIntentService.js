@@ -2,9 +2,8 @@ import { routeSharedContent } from '../utils/routeSharedContent.js'
 import { normalizeMobileCapture } from '../utils/normalizeMobileCapture.js'
 
 const QUEUE_KEY = '__mora_share_queue__'
-const SEEN_KEY  = '__mora_share_seen__'
-const MAX_QUEUE = 50
-const MAX_SEEN  = 200
+const LEGACY_SEEN_KEY = '__mora_share_seen__'
+const DOUBLE_DELIVERY_MS = 10_000
 
 // --- persistence shim (replace with AsyncStorage on native) ---
 const store = {
@@ -21,16 +20,7 @@ function loadQueue() {
 }
 
 function saveQueue(q) {
-  store.set(QUEUE_KEY, q.slice(-MAX_QUEUE))
-}
-
-function loadSeen() {
-  return new Set(store.get(SEEN_KEY) ?? [])
-}
-
-function saveSeen(seen) {
-  const arr = [...seen]
-  store.set(SEEN_KEY, arr.slice(-MAX_SEEN))
+  store.set(QUEUE_KEY, q)
 }
 
 // fingerprint that is stable across duplicate share events
@@ -41,21 +31,22 @@ function fingerprint(payload) {
 
 // --- state ---
 let ready = false
-let drainCallback = null  // (moraItem) => void — wired by app on launch
+let drainCallback = null  // async (moraItem) => void — wired by app on launch
 const memQueue = []       // in-memory staging before drain
+const recent = new Map()  // fingerprint -> time, only to absorb double intent delivery
+let draining = Promise.resolve()
 
 function enqueue(payload) {
-  const seen = loadSeen()
-  const fp   = fingerprint(payload)
-  if (seen.has(fp)) return { status: 'duplicate', fp }
+  const fp  = fingerprint(payload)
+  const now = Date.now()
+  if (now - (recent.get(fp) ?? -Infinity) < DOUBLE_DELIVERY_MS) {
+    return { status: 'ignored', reason: 'double_delivery', fp }
+  }
+  recent.set(fp, now)
 
-  seen.add(fp)
-  saveSeen(seen)
-
-  const entry = { payload, fp, queuedAt: Date.now() }
-  const persisted = loadQueue()
-  persisted.push(entry)
-  saveQueue(persisted)
+  // Duplicates of stored items are the app's call: it knows what still exists
+  const entry = { payload, fp, queuedAt: now }
+  saveQueue([...loadQueue().filter(e => e.fp !== fp), entry])
   memQueue.push(entry)
 
   return { status: 'queued', fp }
@@ -71,34 +62,40 @@ function processEntry(entry) {
   return moraItem
 }
 
+// one drain at a time, so overlapping calls never process an entry twice
 function drain() {
+  draining = draining.then(drainOnce).catch(() => ({ succeeded: 0, failed: 0 }))
+  return draining
+}
+
+async function drainOnce() {
   if (!ready || typeof drainCallback !== 'function') return
 
+  // memQueue covers entries that could not be persisted
   const persisted = loadQueue()
-  const toProcess = persisted.length ? persisted : memQueue
+  const toProcess = [...persisted, ...memQueue.filter(m => !persisted.some(p => p.fp === m.fp))]
 
-  const succeeded = []
-  const failed    = []
+  const done = []
+  let failed = 0
 
   for (const entry of toProcess) {
     try {
-      const item = processEntry(entry)
-      drainCallback(item)
-      succeeded.push(entry.fp)
+      await drainCallback(processEntry(entry))
+      done.push(entry)
     } catch {
-      failed.push(entry.fp)
+      failed++
     }
   }
 
-  // clear only succeeded entries
-  if (succeeded.length) {
-    const remaining = loadQueue().filter(e => !succeeded.includes(e.fp))
-    saveQueue(remaining)
-    memQueue.length = 0
-    for (const e of remaining) memQueue.push(e)
-  }
+  // an entry leaves the queue only after the callback reports it stored;
+  // re-read the queue, shares may have arrived while we waited
+  const pending = e => !done.some(d => d.fp === e.fp && d.queuedAt === e.queuedAt)
+  saveQueue(loadQueue().filter(pending))
+  const waiting = memQueue.filter(pending)
+  memQueue.length = 0
+  memQueue.push(...waiting)
 
-  return { succeeded: succeeded.length, failed: failed.length }
+  return { succeeded: done.length, failed }
 }
 
 // --- public API ---
@@ -108,10 +105,13 @@ function drain() {
  * Safe to call before app is ready — captures are queued and replayed on init.
  */
 export function handleShareIntent(payload = {}) {
-  if (!payload || (!payload.url && !payload.text)) {
-    return { status: 'ignored', reason: 'empty_payload' }
+  const { mediaType, ...rest } = payload ?? {}
+  // With media attached, only a web link or text is worth keeping
+  if (mediaType && !/^https?:/i.test(rest.url ?? '')) delete rest.url
+  if (!rest.url && !rest.text) {
+    return mediaType ? { status: 'unsupported' } : { status: 'ignored', reason: 'empty_payload' }
   }
-  const result = enqueue(payload)
+  const result = enqueue(rest)
   if (result.status === 'queued' && ready) drain()
   return result
 }
@@ -122,6 +122,7 @@ export function handleShareIntent(payload = {}) {
  */
 export function initShareService(onItem) {
   if (typeof onItem !== 'function') throw new Error('initShareService: onItem must be a function')
+  try { globalThis.localStorage?.removeItem(LEGACY_SEEN_KEY) } catch {}
   drainCallback = onItem
   ready = true
   return drain()
@@ -136,12 +137,13 @@ export function getPendingCount() {
 }
 
 /**
- * Hard-reset — clears queue and seen index. For testing / sign-out.
+ * Hard-reset — clears queue and double-delivery guard. For testing / sign-out.
  */
 export function resetShareService() {
   saveQueue([])
-  saveSeen(new Set())
+  recent.clear()
   memQueue.length = 0
+  draining = Promise.resolve()
   ready = false
   drainCallback = null
 }

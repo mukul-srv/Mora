@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 import { enrichMemoryMetadata } from './enrichMemoryMetadata'
 
@@ -84,13 +85,8 @@ const SOURCE_FLAVOR = {
   soundcloud: 'listening',
 }
 
-const _cache = new Map()
-
-export function buildMemoryNarrative(item) {
+export const buildMemoryNarrative = memoByRef(function buildMemoryNarrative(item) {
   if (!item) return { narrativeTitle: '', narrativeSummary: '' }
-
-  const cacheKey = item.id ? `narrative:${item.id}:${item.updatedAt || item.createdAt || 0}` : null
-  if (cacheKey && _cache.has(cacheKey)) return _cache.get(cacheKey)
 
   const { themes, entities, cleanTitle, titleTransformed } = enrichSemanticMetadata(item)
   const { displayTitle, sourceLabel } = enrichMemoryMetadata(item)
@@ -146,10 +142,5 @@ export function buildMemoryNarrative(item) {
     narrativeSummary = 'A saved memory worth revisiting.'
   }
 
-  const result = { narrativeTitle, narrativeSummary }
-  if (cacheKey) {
-    if (_cache.size > 1000) _cache.clear()
-    _cache.set(cacheKey, result)
-  }
-  return result
-}
+  return { narrativeTitle, narrativeSummary }
+})

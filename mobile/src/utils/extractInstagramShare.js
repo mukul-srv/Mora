@@ -1,4 +1,4 @@
-import { safeParseUrl } from './urlUtils.js'
+import { safeParseUrl } from '../../../shared/capture.js'
 
 const RESERVED_SEGMENTS = new Set(['p', 'reel', 'reels', 'stories', 'explore', 'tv'])
 
