@@ -18,6 +18,7 @@ const routeMeta = {
 const SEARCHABLE = ['/moodboard', '/constellations', '/archive', '/timeline']
 
 const overflowItems = [
+  { to: '/nudge',    icon: 'hourglass-medium', label: 'Memory Wall' },
   { to: '/sources',  icon: 'link-simple', label: 'Ways in'  },
   { to: '/settings', icon: 'gear-six',    label: 'Settings' },
 ]
@@ -49,6 +50,8 @@ export default function TopBar({ query, onQueryChange }) {
           <h1 className="m-page-title">{meta.title}</h1>
           {typeof count === 'number' ? <span className="m-count">{count ? `${count} kept` : 'Nothing kept yet.'}</span> : null}
         </div>
+
+        <Link to="/settings" className="m-avatar" title="Settings" aria-label="Open settings" />
 
         {/* overflow menu — hidden on desktop, visible on mobile */}
         <div className="m-topbar-overflow">
@@ -88,8 +91,8 @@ export default function TopBar({ query, onQueryChange }) {
         </div>
       </div>
 
-      <div className="m-topbar-right">
-        {SEARCHABLE.includes(location.pathname) ? (
+      {SEARCHABLE.includes(location.pathname) ? (
+        <div className="m-topbar-right">
           <div className="m-search" role="search">
             <i className="ph ph-magnifying-glass" />
             <input
@@ -99,9 +102,8 @@ export default function TopBar({ query, onQueryChange }) {
               aria-label="Search memories"
             />
           </div>
-        ) : null}
-        <Link to="/settings" className="m-avatar" title="Settings" aria-label="Open settings" />
-      </div>
+        </div>
+      ) : null}
     </header>
   )
 }

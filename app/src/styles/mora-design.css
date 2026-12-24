@@ -185,9 +185,10 @@
 }
 
 .m-source {
-  font-size: 10px;
+  align-self: flex-start;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -204,7 +205,7 @@
 
 .m-source-moss {
   background: var(--mora-moss-wash);
-  color: var(--mora-moss);
+  color: color-mix(in srgb, var(--mora-moss) 75%, var(--mora-ink));
 }
 
 .m-source-moss .m-source-dot {
@@ -213,7 +214,7 @@
 
 .m-source-ember {
   background: var(--mora-ember-wash);
-  color: var(--mora-ember);
+  color: color-mix(in srgb, var(--mora-ember) 75%, var(--mora-ink));
 }
 
 .m-source-ember .m-source-dot {
@@ -222,7 +223,7 @@
 
 .m-source-ochre {
   background: var(--mora-ochre-wash);
-  color: var(--mora-ochre-on);
+  color: color-mix(in srgb, var(--mora-ochre-on) 65%, var(--mora-ink));
 }
 
 .m-source-ochre .m-source-dot {
@@ -635,8 +636,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: var(--mora-ink-3);
+  font-size: 12px;
+  color: var(--mora-ink-2);
   margin-top: 4px;
 }
 
@@ -647,13 +648,13 @@
 }
 
 .m-meta-tag {
-  font-size: 10px;
-  color: var(--mora-ink-4);
+  font-size: 12px;
+  color: var(--mora-ink-2);
 }
 
 .m-card-type {
-  font-size: 9px;
-  color: var(--mora-ink-4);
+  font-size: 12px;
+  color: var(--mora-ink-2);
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
@@ -2607,7 +2608,7 @@ body {
 }
 
 .m-eyebrow {
-  color: var(--mora-ink-3);
+  color: var(--mora-ink-2);
   font-family: var(--mora-font-sans);
   font-size: 11px;
   font-weight: 600;
@@ -2848,8 +2849,9 @@ body {
     gap: 0;
   }
 
+  /* room for the nav and the companion pill docked above it */
   .m-content {
-    padding: 24px 16px 100px;
+    padding: 24px 16px calc(132px + env(safe-area-inset-bottom, 0px));
   }
 
   .m-compose-modal-scrim {
@@ -3148,7 +3150,7 @@ body {
   font-family: var(--mora-font-serif);
   font-size: 15px;
   font-style: italic;
-  color: var(--mora-ink-3);
+  color: var(--mora-ink-2);
   margin: 0 0 40px;
   line-height: 1.5;
 }
@@ -3182,7 +3184,7 @@ body {
 
 .m-timeline-meta {
   font-size: 12px;
-  color: var(--mora-ink-3);
+  color: var(--mora-ink-2);
   margin: 0 0 6px;
   letter-spacing: 0.01em;
 }
@@ -3218,8 +3220,7 @@ body {
 }
 
 /* A card opens from its title; the hit area covers the card, the source chip sits above it. */
-.m-card-open,
-.m-source-btn {
+.m-card-open {
   background: none;
   border: 0;
   padding: 0;
@@ -3232,7 +3233,7 @@ body {
 .m-constellation-list li { position: relative; }
 button.m-cl-title { text-align: left; }
 .m-card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
-.m-source-btn { position: relative; z-index: 2; align-self: flex-start; font-weight: inherit; letter-spacing: inherit; text-transform: uppercase; }
+.m-source-btn { position: relative; z-index: 2; border: 0; cursor: pointer; }
 
 .m-wall-card, .m-wall-secondary { position: relative; }
 button.m-related-item { width: 100%; background: none; border-top: 0; border-left: 0; border-right: 0; color: inherit; font-size: inherit; text-align: left; }
@@ -3249,3 +3250,59 @@ button.m-related-item { width: 100%; background: none; border-top: 0; border-lef
   line-height: 1.4;
   color: var(--mora-ink);
 }
+
+/* Companion pill would sit on the capture sheet's Keep button. */
+body:has(.m-compose-modal) .m-companion-trigger { display: none; }
+
+/* `.mora a` underlines every link; these are not prose links. */
+.mora a.m-bottomnav-item,
+.mora a.m-avatar { border-bottom: 0; }
+.m-back { align-self: flex-start; }
+
+.m-topbar-left { margin-right: auto; }
+.m-topbar .m-avatar { order: 1; flex-shrink: 0; margin-left: -6px; }
+
+.m-familiar { margin-top: 24px; padding: 0 33px; }
+.m-familiar-moment { font-family: var(--mora-font-serif); font-size: 15px; line-height: 1.5; color: var(--mora-ink-2); margin: 8px 0 0; }
+
+.m-archive-prompt {
+  align-self: flex-start;
+  display: block;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  text-align: left;
+  font: italic 400 15px/1.6 var(--mora-font-serif);
+  color: var(--mora-indigo);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--mora-indigo) 35%, transparent);
+}
+.mora button.m-archive-prompt { font-family: var(--mora-font-serif); }
+
+.m-related-title { font-family: var(--mora-font-serif); }
+
+.m-landing-actions .m-btn { text-decoration: none; }
+.m-landing-actions { display: flex; gap: 16px; width: 100%; justify-content: center; }
+
+@media (max-width: 768px) {
+  .m-topbar .m-avatar { order: 0; margin: 4px 0 0; }
+  .m-topbar .m-page-title { font-size: 28px; }
+
+  .m-bottomnav { padding-left: 0; padding-right: 0; }
+  .m-bottomnav-item { flex: 1 1 0; min-width: 0; padding: 8px 0; text-transform: none; letter-spacing: 0; }
+
+  .m-related-item { grid-template-columns: 1fr; gap: 4px; }
+  .m-related-source { text-align: left; }
+
+  .m-landing-actions { flex-direction: column; gap: 12px; }
+  .m-landing-actions .m-btn { justify-content: center; white-space: nowrap; }
+  .m-landing-deco { display: none; }
+}
+
+@media (max-width: 360px) {
+  .m-bottomnav-item { font-size: 9px; }
+  .m-familiar { padding: 0 24px; }
+}
+

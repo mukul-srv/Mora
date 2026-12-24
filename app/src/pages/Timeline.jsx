@@ -20,7 +20,7 @@ export default function Timeline() {
   if (items.length === 0) {
     return (
       <div className="m-timeline">
-        <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 16 }}>Timeline</span>
+        <span className="m-eyebrow" style={{ marginBottom: 16 }}>Timeline</span>
         <p className="m-timeline-empty">
           Nothing here yet. Save a few things and your timeline will begin to take shape.
         </p>
@@ -30,7 +30,7 @@ export default function Timeline() {
 
   return (
     <div className="m-timeline">
-      <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 8 }}>Timeline</span>
+      <span className="m-eyebrow" style={{ marginBottom: 8 }}>Timeline</span>
       <p className="m-timeline-sub">What you've collected, month by month.</p>
 
       {searching && timeline.length === 0 ? (

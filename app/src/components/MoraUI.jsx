@@ -12,6 +12,7 @@ const SOURCE_COLOR = {
   spotify: 'moss',
   pinterest: 'ember',
   youtube: 'ember',
+  google: 'ink',
   instagram: 'ember',
   'mora · journal': 'moss',
   mora: 'moss',
@@ -98,7 +99,7 @@ export function mapItemToMemory(item, flags = {}) {
     body,
     time: relativeTime(item.createdAt),
     tags: Array.isArray(item.tags) ? item.tags : [],
-    thumb: thumbnail ? `url("${thumbnail}") center / cover no-repeat` : thumbFallback(type),
+    thumb: thumbnail ? `url("${thumbnail}") center / cover no-repeat` : '',
     kept,
     url: item.url || null,
     author: item.author || null,
@@ -124,14 +125,6 @@ export function normalizeMemoryType(type, source = '') {
   if (normalizedSource.includes('youtube')) return 'video'
   if (normalizedSource.includes('substack') || normalizedSource.includes('nyt') || normalizedSource.includes('reading')) return 'reading'
   return 'reading'
-}
-
-function thumbFallback(type) {
-  if (type === 'song') return 'linear-gradient(135deg, var(--mora-moss-wash), color-mix(in srgb, var(--mora-moss-wash) 70%, var(--mora-paper)))'
-  if (type === 'video') return 'linear-gradient(135deg, var(--mora-indigo-wash), color-mix(in srgb, var(--mora-indigo-wash) 70%, var(--mora-paper)))'
-  if (type === 'image') return 'linear-gradient(135deg, var(--mora-ember-wash), color-mix(in srgb, var(--mora-ember-wash) 70%, var(--mora-paper)))'
-  if (type === 'reading') return 'linear-gradient(135deg, var(--mora-paper-deep), var(--mora-vellum))'
-  return ''
 }
 
 export function matchesLibraryFilter(memory, filter) {

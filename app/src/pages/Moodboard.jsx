@@ -45,16 +45,22 @@ export default function Moodboard() {
   const resurfaceBlurb = useMemo(() => {
     const { recurringThemes, dormantThemes, trendCandidates } = resurfacingSignals || {}
     if (recurringThemes?.length > 0 && trendCandidates?.length > 0) {
-      return `You've returned to ${recurringThemes[0].theme} often. These feel relevant again.`
+      return `You've returned to ${recurringThemes[0].theme.toLowerCase()} often. These feel relevant again.`
     }
     if (dormantThemes?.length > 0) {
-      return `You haven't revisited ${dormantThemes[0].theme} recently. These might reconnect you.`
+      return `You haven't revisited ${dormantThemes[0].theme.toLowerCase()} recently. These might reconnect you.`
     }
     if (recurringThemes?.length > 0) {
-      return `You've returned to ${recurringThemes[0].theme} often.`
+      return `You've returned to ${recurringThemes[0].theme.toLowerCase()} often.`
     }
     return 'A few things you kept a while ago.'
   }, [resurfacingSignals])
+
+  // The panel above may already say this theme keeps returning.
+  const panelTheme = resurfaced.length === 3 && resurfaceBlurb.startsWith("You've returned to")
+    ? resurfacingSignals.recurringThemes[0].theme.toLowerCase()
+    : null
+  const moments = (personalRecallMoments || []).filter(m => m.toLowerCase() !== `you return to ${panelTheme} often.`)
 
   const filteredMemories = useMemo(() => {
     const base = filterItemsAdvanced(memories, { type: filter, tags: activeTags, source: activeSource })
@@ -96,11 +102,11 @@ export default function Moodboard() {
         </section>
       ) : null}
 
-      {personalRecallMoments && personalRecallMoments.length > 0 && (
+      {moments.length > 0 && (
         <section className="m-familiar">
           <Eyebrow color="var(--mora-ochre)">FAMILIAR THEMES</Eyebrow>
           <div className="m-familiar-moments">
-            {personalRecallMoments.map((moment, i) => (
+            {moments.map((moment, i) => (
               <p key={i} className="m-familiar-moment">{moment}</p>
             ))}
           </div>

@@ -8,32 +8,9 @@ import { generateItemSummary } from '../utils/generateItemSummary'
 import { hasPrivateContext } from '../utils/hasPrivateContext'
 import { enrichMemoryMetadata } from '../utils/enrichMemoryMetadata'
 import { buildMemoryNarrative } from '../utils/buildMemoryNarrative'
+import { SourceChip } from '../components/MoraUI'
 
 const CAPTURE_LABEL = { video: 'Video', audio: 'Audio', article: 'Article', image: 'Image', note: 'Note' }
-
-const SOURCE_COLOR = {
-  spotify: 'moss',
-  pinterest: 'ember',
-  youtube: 'ochre',
-  instagram: 'ember',
-  'mora · journal': 'indigo',
-  manual: 'ink',
-  web: 'ink',
-  mora: 'indigo',
-  nytimes: 'ink',
-  'are.na': 'ink',
-  google: 'ink',
-}
-
-function SourceChip({ source }) {
-  const c = SOURCE_COLOR[(source || '').toLowerCase()] || 'ink'
-  return (
-    <span className={'m-source m-source-' + c}>
-      <span className="m-source-dot" />
-      {source}
-    </span>
-  )
-}
 
 function platformLabel(source) {
   const s = (source || '').toLowerCase()
