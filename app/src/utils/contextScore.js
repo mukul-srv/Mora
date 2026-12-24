@@ -1,4 +1,5 @@
 import { getContext } from './getContext.js'
+import { load } from './storage.js'
 
 const NIGHT_TAGS = ['chill', 'calm', 'watch']
 const MORNING_TAGS = ['focus', 'learn', 'read']
@@ -11,7 +12,7 @@ function itemTags(item) {
 
 function getRecentEventTags(items) {
   try {
-    const events = JSON.parse(localStorage.getItem('mora_events') || '[]')
+    const events = load('mora_events', [])
     const last10 = events.slice(-10)
     const ids = new Set(last10.map(e => e.itemId))
     const tags = []

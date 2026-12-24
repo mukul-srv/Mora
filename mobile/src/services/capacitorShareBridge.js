@@ -44,10 +44,10 @@ export function initCapacitorBridge(onItem) {
   if (typeof onItem !== 'function') throw new Error('initCapacitorBridge: onItem must be a function')
   if (bridgeReady) return
 
-  function wrappedOnItem(moraItem) {
+  async function wrappedOnItem(moraItem) {
     let status = 'saved'
     try {
-      const result = onItem(moraItem)
+      const result = await onItem(moraItem)
       status = result?.status ?? 'saved'
       if (status === 'failed') throw new Error('save_failed')
     } catch {
