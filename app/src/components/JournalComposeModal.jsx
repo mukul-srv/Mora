@@ -6,6 +6,8 @@ import { planCapture } from '../utils/planCapture'
 export default function JournalComposeModal({ items, draft, onDraftChange, onClose, onCancel, onSave, onOpenExisting }) {
   const { text, tags } = draft
   const [notice, setNotice] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
   const [opener] = useState(() => document.activeElement)
   const dialogRef = useRef(null)
   const textRef = useRef(null)
@@ -45,13 +47,19 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
     onDraftChange({ ...draft, ...patch })
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (savingRef.current) return // a second click must not keep it twice
+    savingRef.current = true
+    setSaving(true)
     try {
       const { item, existing } = planCapture(text, tags, items)
-      if (existing) return setNotice({ existing })
-      if (!item || !onSave(item)) setNotice({ failed: true })
+      if (existing) setNotice({ existing })
+      else if (!item || !await onSave(item)) setNotice({ failed: true })
     } catch {
       setNotice({ failed: true })
+    } finally {
+      savingRef.current = false
+      setSaving(false)
     }
   }
 
@@ -72,6 +80,7 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
           onChange={event => change({ text: event.target.value })}
           placeholder="What's worth remembering?"
           rows={6}
+          readOnly={saving}
           className="m-compose-modal-textarea"
         />
 
@@ -82,6 +91,7 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
             onChange={event => change({ tags: event.target.value })}
             placeholder="add tags…"
             aria-label="Add tags"
+            readOnly={saving}
           />
         </div>
 
@@ -99,7 +109,7 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
           <span className="m-compose-modal-meta">Kept locally. Never sent.</span>
           <div className="m-compose-modal-actions">
             <button type="button" className="m-btn m-btn-ghost" onClick={onCancel}>Cancel</button>
-            <button type="button" className="m-btn m-btn-primary" onClick={handleSave} disabled={!canSave}>
+            <button type="button" className="m-btn m-btn-primary" onClick={handleSave} disabled={!canSave || saving}>
               <i className="ph-fill ph-bookmark-simple" />
               Keep
             </button>

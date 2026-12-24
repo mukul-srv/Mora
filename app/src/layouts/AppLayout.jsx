@@ -7,12 +7,11 @@ import JournalComposeModal from '../components/JournalComposeModal'
 import FloatingCompanion from '../components/FloatingCompanion'
 import { useApp } from '../context/AppContext'
 import { logEvent } from '../utils/eventLogger'
-import { save } from '../utils/storage'
 
 const EMPTY_DRAFT = { text: '', tags: '' }
 
 export default function AppLayout() {
-  const { items, setItems, storageError } = useApp()
+  const { items, keepItem, storageError } = useApp()
   const navigate = useNavigate()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [query, setQuery] = useState('')
@@ -32,11 +31,10 @@ export default function AppLayout() {
     navigate(`/item/${encodeURIComponent(id)}`)
   }
 
-  const handleComposeSave = (entry) => {
+  const handleComposeSave = async (entry) => {
     // Write first: if the device refuses, the modal stays open with the words in it.
-    if (!save('mora_items', [entry, ...items])) return false
+    if (!await keepItem(entry.id, list => [entry, ...list])) return false
 
-    setItems(prev => [entry, ...prev])
     logEvent(entry.id, 'save')
     setDraft(EMPTY_DRAFT)
     setIsComposeOpen(false)

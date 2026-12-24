@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react'
 import { items as initialItems } from '../data/items'
 import { sources as initialSources } from '../data/sources'
 import { migrateItem, dedupeIds } from '../utils/migrateItem'
@@ -16,20 +16,9 @@ import { buildFamiliarMemorySignals } from '../utils/buildFamiliarMemorySignals'
 import { buildPersonalRecallMoments } from '../utils/buildPersonalRecallMoments'
 import { buildMemoryStats } from '../utils/buildMemoryStats'
 import { deduplicateCapture } from '../utils/deduplicateCapture'
-import { save, hasStorageError, subscribeStorage } from '../utils/storage'
+import { load, save, hasStorageError, subscribeStorage } from '../utils/storage'
 
 const AppContext = createContext(null)
-
-function load(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (raw === null) return fallback
-    const parsed = JSON.parse(raw)
-    return parsed ?? fallback
-  } catch {
-    return fallback
-  }
-}
 
 export function AppProvider({ children }) {
   const [items, setItems] = useState(() => {
@@ -51,25 +40,27 @@ export function AppProvider({ children }) {
 
   useEffect(() => initBridge(setItems), [])
 
+  // Stored first, shown second. `add` builds on the newest list so nothing else is dropped.
+  const keepItem = useCallback(async (id, add) => {
+    const current = () => {
+      const stored = load('mora_items', [])
+      return Array.isArray(stored) ? stored : []
+    }
+    const ok = await save('mora_items', add(current()))
+    if (ok) setItems(add)
+    else save('mora_items', current().filter(item => item?.id !== id))
+    return ok
+  }, [])
+
   useEffect(() => {
     if (typeof window === 'undefined' || !window.__moraNativeAndroid) return
 
-    function onMobileShareItem(moraItem) {
+    async function onMobileShareItem(moraItem) {
       try {
-        let existing = []
-        try {
-          const raw = localStorage.getItem('mora_items')
-          const parsed = JSON.parse(raw ?? 'null')
-          if (Array.isArray(parsed)) existing = parsed
-        } catch { /* unreadable storage: compare against nothing */ }
-        const { isDuplicate } = deduplicateCapture(existing, moraItem)
-        if (isDuplicate) return { status: 'duplicate' }
-        // Write before reporting saved: the share queue drops the entry on 'saved'
-        if (!save('mora_items', [...existing, moraItem])) return { status: 'failed' }
-        setItems(prev => {
-          const { isDuplicate: stillDupe } = deduplicateCapture(prev, moraItem)
-          return stillDupe ? prev : [...prev, moraItem]
-        })
+        const add = list => deduplicateCapture(list, moraItem).isDuplicate ? list : [...list, moraItem]
+        if (deduplicateCapture(load('mora_items', []), moraItem).isDuplicate) return { status: 'duplicate' }
+        // Report saved only once stored: the share queue drops the entry on 'saved'
+        if (!await keepItem(moraItem.id, add)) return { status: 'failed' }
 
         if (moraItem.url) {
           import('../utils/enrichCapturedItem.js')
@@ -102,7 +93,7 @@ export function AppProvider({ children }) {
         initCapacitorBridge(onMobileShareItem)
       })
       .catch(() => {})
-  }, [])
+  }, [keepItem])
   useEffect(() => { save('mora_items', items) }, [items])
   useEffect(() => { save('mora_sources', sources) }, [sources])
   useEffect(() => { save('mora_selectedItemId', selectedItemId) }, [selectedItemId])
@@ -166,7 +157,7 @@ export function AppProvider({ children }) {
   )
 
   return (
-    <AppContext.Provider value={{ storageError, items, setItems, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
+    <AppContext.Provider value={{ storageError, items, setItems, keepItem, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
       {children}
     </AppContext.Provider>
   )

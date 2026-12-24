@@ -31,9 +31,10 @@ function fingerprint(payload) {
 
 // --- state ---
 let ready = false
-let drainCallback = null  // (moraItem) => void — wired by app on launch
+let drainCallback = null  // async (moraItem) => void — wired by app on launch
 const memQueue = []       // in-memory staging before drain
 const recent = new Map()  // fingerprint -> time, only to absorb double intent delivery
+let draining = Promise.resolve()
 
 function enqueue(payload) {
   const fp  = fingerprint(payload)
@@ -61,32 +62,40 @@ function processEntry(entry) {
   return moraItem
 }
 
+// one drain at a time, so overlapping calls never process an entry twice
 function drain() {
+  draining = draining.then(drainOnce).catch(() => ({ succeeded: 0, failed: 0 }))
+  return draining
+}
+
+async function drainOnce() {
   if (!ready || typeof drainCallback !== 'function') return
 
   // memQueue covers entries that could not be persisted
   const persisted = loadQueue()
   const toProcess = [...persisted, ...memQueue.filter(m => !persisted.some(p => p.fp === m.fp))]
 
-  const succeeded = []
-  const failed    = []
+  const done = []
+  let failed = 0
 
   for (const entry of toProcess) {
     try {
-      drainCallback(processEntry(entry))
-      succeeded.push(entry.fp)
+      await drainCallback(processEntry(entry))
+      done.push(entry)
     } catch {
-      failed.push(entry.fp)
+      failed++
     }
   }
 
-  // an entry leaves the queue only after the callback reports it stored
-  const remaining = toProcess.filter(e => !succeeded.includes(e.fp))
-  saveQueue(remaining)
+  // an entry leaves the queue only after the callback reports it stored;
+  // re-read the queue, shares may have arrived while we waited
+  const pending = e => !done.some(d => d.fp === e.fp && d.queuedAt === e.queuedAt)
+  saveQueue(loadQueue().filter(pending))
+  const waiting = memQueue.filter(pending)
   memQueue.length = 0
-  memQueue.push(...remaining)
+  memQueue.push(...waiting)
 
-  return { succeeded: succeeded.length, failed: failed.length }
+  return { succeeded: done.length, failed }
 }
 
 // --- public API ---
@@ -134,6 +143,7 @@ export function resetShareService() {
   saveQueue([])
   recent.clear()
   memQueue.length = 0
+  draining = Promise.resolve()
   ready = false
   drainCallback = null
 }
