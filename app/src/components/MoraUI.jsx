@@ -64,15 +64,14 @@ export function Pill({ active, children, onClick, className = '', type = 'button
   )
 }
 
-export function SourceChip({ source }) {
+export function SourceChip({ source, onSelect }) {
   const normalized = String(source || 'web').trim()
   const color = SOURCE_COLOR[normalized.toLowerCase()] || 'ink'
-  return (
-    <span className={`m-source m-source-${color}`}>
-      <span className="m-source-dot" />
-      {normalized}
-    </span>
-  )
+  const className = `m-source m-source-${color}`
+  const inner = <><span className="m-source-dot" />{normalized}</>
+  return onSelect
+    ? <button type="button" className={`${className} m-source-btn`} onClick={onSelect} aria-label={`Show only ${normalized}`}>{inner}</button>
+    : <span className={className}>{inner}</span>
 }
 
 function safeThumbnailUrl(thumbnail) {
@@ -150,7 +149,12 @@ export function searchMemories(memories, query) {
   )
 }
 
-export function MemoryCard({ memory, onOpen }) {
+export function searchItems(items, query) {
+  if (!query.trim()) return items
+  return searchMemories(items.map(item => mapItemToMemory(item)), query).map(memory => memory.raw)
+}
+
+export function MemoryCard({ memory, onOpen, onSource }) {
   const isImage = memory.type === 'image' || memory.type === 'video'
   const isNote = memory.type === 'note'
   const isSong = memory.type === 'song'
@@ -161,18 +165,7 @@ export function MemoryCard({ memory, onOpen }) {
   const description = displayDescription || narrativeSummary
 
   return (
-    <article
-      className={`m-card m-card-${memory.type}`}
-      onClick={() => onOpen(memory.id)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onOpen(memory.id)
-        }
-      }}
-    >
+    <article className={`m-card m-card-${memory.type}`}>
       {memory.thumb ? (
         <div className="m-card-thumb" style={{ background: memory.thumb }}>
           {memory.type === 'video' ? (
@@ -189,11 +182,13 @@ export function MemoryCard({ memory, onOpen }) {
         </div>
       ) : null}
       <div className="m-card-body">
-        <SourceChip source={sourceLabel} />
+        <SourceChip source={sourceLabel} onSelect={onSource ? () => onSource(memory.source) : undefined} />
         <h3 className={`m-card-title${isNote ? ' is-quote' : ''}`}>
-          {isNote ? '"' : ''}
-          {title}
-          {isNote ? '"' : ''}
+          <button type="button" className="m-card-open" onClick={() => onOpen(memory.id)}>
+            {isNote ? '"' : ''}
+            {title}
+            {isNote ? '"' : ''}
+          </button>
         </h3>
         {description && !isImage ? <p className="m-card-text">{description}</p> : null}
         <div className="m-card-meta">

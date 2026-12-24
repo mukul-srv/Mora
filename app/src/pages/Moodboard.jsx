@@ -16,20 +16,14 @@ import {
 import { filterItemsAdvanced, getTopTags } from '../utils/filterItems'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
 import { OnboardingHint } from '../components/OnboardingHint'
-
-function sortMemories(memories, sort) {
-  if (sort === 'recent') {
-    return [...memories].sort((a, b) => (b.raw.createdAt || 0) - (a.raw.createdAt || 0))
-  }
-  return memories
-}
+import { groupByMood } from '../utils/groupByMood'
 
 export default function Moodboard() {
   const navigate = useNavigate()
   const { query } = useOutletContext()
   const { items, flags, resurfacedItems, resurfacingSignals, personalRecallMoments } = useApp()
   const [filter, setFilter] = useState('all')
-  const [sort, setSort] = useState('feeling')
+  const [sort, setSort] = useState('recent')
   const [activeTags, setActiveTags] = useState([])
   const [activeSource, setActiveSource] = useState(null)
 
@@ -64,8 +58,13 @@ export default function Moodboard() {
 
   const filteredMemories = useMemo(() => {
     const base = filterItemsAdvanced(memories, { type: filter, tags: activeTags, source: activeSource })
-    return sortMemories(searchMemories(base, query), sort)
-  }, [memories, filter, activeTags, activeSource, query, sort])
+    return searchMemories(base, query).sort((a, b) => (b.raw.createdAt || 0) - (a.raw.createdAt || 0))
+  }, [memories, filter, activeTags, activeSource, query])
+
+  const hasMoods = useMemo(() => items.some(item => String(item.mood || '').trim()), [items])
+  const groups = hasMoods && sort === 'feeling'
+    ? groupByMood(filteredMemories)
+    : [{ mood: null, memories: filteredMemories }]
 
   const openItem = (id) => {
     navigate(`/item/${encodeURIComponent(id)}`)
@@ -123,24 +122,28 @@ export default function Moodboard() {
           ))}
           <TagFilterBar topTags={topTags} activeTags={activeTags} onToggle={toggleTag} />
         </div>
-        <div className="m-sort">
-          <span className="m-sort-label">arranged by</span>
-          <button
-            type="button"
-            className={`m-sort-btn${sort === 'feeling' ? ' is-active' : ''}`}
-            onClick={() => setSort('feeling')}
-          >
-            feeling
-          </button>
-          <span className="m-sort-sep">·</span>
-          <button
-            type="button"
-            className={`m-sort-btn${sort === 'recent' ? ' is-active' : ''}`}
-            onClick={() => setSort('recent')}
-          >
-            most recent
-          </button>
-        </div>
+        {hasMoods ? (
+          <div className="m-sort">
+            <span className="m-sort-label">arranged by</span>
+            <button
+              type="button"
+              className={`m-sort-btn${sort === 'feeling' ? ' is-active' : ''}`}
+              aria-pressed={sort === 'feeling'}
+              onClick={() => setSort('feeling')}
+            >
+              feeling
+            </button>
+            <span className="m-sort-sep">·</span>
+            <button
+              type="button"
+              className={`m-sort-btn${sort === 'recent' ? ' is-active' : ''}`}
+              aria-pressed={sort === 'recent'}
+              onClick={() => setSort('recent')}
+            >
+              most recent
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <ActiveFilters
@@ -165,11 +168,16 @@ export default function Moodboard() {
           <p>Nothing matches that. Try a softer search, or clear the filter.</p>
         </div>
       ) : (
-        <div className="m-grid">
-          {filteredMemories.map(memory => (
-            <MemoryCard key={memory.id} memory={memory} onOpen={openItem} />
-          ))}
-        </div>
+        groups.map(group => (
+          <section key={group.mood || 'all'}>
+            {group.mood ? <h2 className="m-eyebrow">{group.mood}</h2> : null}
+            <div className="m-grid">
+              {group.memories.map(memory => (
+                <MemoryCard key={memory.id} memory={memory} onOpen={openItem} onSource={setActiveSource} />
+              ))}
+            </div>
+          </section>
+        ))
       )}
     </div>
   )

@@ -3000,3 +3000,18 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A card opens from its title; the hit area covers the card, the source chip sits above it. */
+.m-card-open,
+.m-source-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.m-card-title .m-card-open { font: inherit; letter-spacing: inherit; text-align: inherit; }
+.m-constellation-list li { position: relative; }
+button.m-cl-title { text-align: left; }
+.m-card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.m-source-btn { position: relative; z-index: 2; align-self: flex-start; font-weight: inherit; letter-spacing: inherit; text-transform: uppercase; }

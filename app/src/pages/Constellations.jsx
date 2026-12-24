@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { searchItems } from '../components/MoraUI'
 import { relativeTime } from '../utils/relativeTime'
 import { groupItemsByTags } from '../utils/groupItems'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
@@ -40,16 +41,10 @@ function constellationBlurb(tag, items) {
   return `A recurring thread around ${tag}, gathered from the patterns Mora has noticed in your archive.`
 }
 
-function openWithKey(e, handler) {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault()
-    handler()
-  }
-}
-
 export default function Constellations() {
   const { items, flags } = useApp()
   const navigate = useNavigate()
+  const { query } = useOutletContext()
 
   const enrichedItems = useMemo(() =>
     items.map(item => {
@@ -62,7 +57,11 @@ export default function Constellations() {
   )
 
   const groups = groupItemsByTags(enrichedItems, flags)
-  const groupEntries = Object.entries(groups).sort((a, b) => b[1].length - a[1].length)
+  const matching = new Set(searchItems(items, query).map(item => item.id))
+  const groupEntries = Object.entries(groups)
+    .map(([tag, grouped]) => [tag, grouped.filter(item => matching.has(item.id))])
+    .filter(([, grouped]) => grouped.length > 0)
+    .sort((a, b) => b[1].length - a[1].length)
 
   const handleItemClick = (id) => {
     navigate(`/item/${encodeURIComponent(id)}`)
@@ -75,7 +74,7 @@ export default function Constellations() {
       </p>
 
       {groupEntries.length === 0 ? (
-        <p className="m-constellations-empty">Threads form as you keep saving. Mora will notice the patterns on its own — you don&apos;t have to tend them.</p>
+        <p className="m-constellations-empty">{query.trim() ? 'Nothing matches that. Try a softer search.' : 'No threads yet. They’ll appear as you keep more.'}</p>
       ) : (
         groupEntries.map(([tag, groupedItems]) => (
           <section key={tag} className="m-constellation">
@@ -88,15 +87,11 @@ export default function Constellations() {
 
             <ul className="m-constellation-list">
               {groupedItems.map(item => (
-                <li
-                  key={item.id}
-                  onClick={() => handleItemClick(item.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => openWithKey(e, () => handleItemClick(item.id))}
-                >
+                <li key={item.id}>
                   <span className="m-cl-time">{relativeTime(item.createdAt)}</span>
-                  <span className="m-cl-title">{buildDisplayMemory(item).displayTitle}</span>
+                  <button type="button" className="m-cl-title m-card-open" onClick={() => handleItemClick(item.id)}>
+                    {buildDisplayMemory(item).displayTitle}
+                  </button>
                   <span className="m-cl-source">{item.source || 'web'}</span>
                 </li>
               ))}

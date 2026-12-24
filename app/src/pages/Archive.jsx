@@ -1,8 +1,8 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { OnboardingHint } from '../components/OnboardingHint'
-import { MemoryCard, mapItemToMemory } from '../components/MoraUI'
+import { MemoryCard, mapItemToMemory, searchItems } from '../components/MoraUI'
 import { buildArchiveEvolution } from '../utils/buildArchiveEvolution'
 import { buildMemoryEvolution } from '../utils/buildMemoryEvolution'
 import { buildMemoryReview } from '../utils/buildMemoryReview'
@@ -26,6 +26,11 @@ export default function Archive() {
   const { items, memoryStats, memoryInsights } = useApp()
   const { total, journals, collections, topSource, topTag, weeklyGrowth } = memoryStats
   const navigate = useNavigate()
+  const { query } = useOutletContext()
+  const found = useMemo(
+    () => query.trim() ? searchItems(items, query).map(item => mapItemToMemory(item)) : null,
+    [items, query]
+  )
   const [queryInput, setQueryInput] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const debounceTimer = useRef(null)
@@ -105,6 +110,21 @@ export default function Archive() {
       </OnboardingHint>
 
       <span className="m-eyebrow" style={{ color: 'var(--mora-ochre)', marginBottom: 16 }}>Your Memory</span>
+
+      {found ? (
+        <div className="m-archive-insights">
+          {found.length === 0 ? (
+            <p className="m-archive-insight">Nothing matches that. Try a softer search.</p>
+          ) : (
+            <div className="m-grid">
+              {found.map(memory => (
+                <MemoryCard key={memory.id} memory={memory} onOpen={openItem} />
+              ))}
+            </div>
+          )}
+          {rule}
+        </div>
+      ) : null}
 
       <p className="m-archive-stat">
         {total} {total === 1 ? 'memory' : 'memories'}

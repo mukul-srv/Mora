@@ -14,6 +14,9 @@ const routeMeta = {
   '/item/edit':      { eyebrow: null,                             title: 'Editing'              },
 }
 
+// Pages that list memories and filter them by the query.
+const SEARCHABLE = ['/moodboard', '/constellations', '/archive', '/timeline']
+
 const overflowItems = [
   { to: '/sources',  icon: 'link-simple', label: 'Ways in'  },
   { to: '/settings', icon: 'gear-six',    label: 'Settings' },
@@ -86,15 +89,17 @@ export default function TopBar({ query, onQueryChange }) {
       </div>
 
       <div className="m-topbar-right">
-        <div className="m-search" role="search">
-          <i className="ph ph-magnifying-glass" />
-          <input
-            value={query}
-            onChange={e => onQueryChange(e.target.value)}
-            placeholder="Find a memory…"
-            aria-label="Search memories"
-          />
-        </div>
+        {SEARCHABLE.includes(location.pathname) ? (
+          <div className="m-search" role="search">
+            <i className="ph ph-magnifying-glass" />
+            <input
+              value={query}
+              onChange={e => onQueryChange(e.target.value)}
+              placeholder="Find a memory…"
+              aria-label="Search memories"
+            />
+          </div>
+        ) : null}
         <Link to="/settings" className="m-avatar" title="Settings" aria-label="Open settings" />
       </div>
     </header>
