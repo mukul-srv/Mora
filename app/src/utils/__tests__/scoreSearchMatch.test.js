@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { scoreSearchMatch, semanticSearch } from '../scoreSearchMatch'
+import { matchesSearch, scoreSearchMatch, semanticSearch } from '../scoreSearchMatch'
 
 const makeItem = (overrides = {}) => ({
   id: 'i1',
@@ -109,5 +109,36 @@ describe('semanticSearch', () => {
     const result = semanticSearch('react', [item])
     expect(result[0]).not.toHaveProperty('score')
     expect(result[0]).toHaveProperty('title')
+  })
+})
+
+describe('matchesSearch', () => {
+  const item = makeItem({
+    title: 'Café notes', description: 'by the river', body: 'she ordered chai',
+    privateNote: 'met Anna', collection: 'Lisbon', tags: ['slow mornings'],
+  })
+
+  it('needs every word, found in any field', () => {
+    expect(matchesSearch('chai river anna lisbon mornings', item)).toBe(true)
+    expect(matchesSearch('chai tokyo', item)).toBe(false)
+  })
+
+  it('ignores accents and keeps other scripts', () => {
+    expect(matchesSearch('cafe', item)).toBe(true)
+    const hindi = makeItem({ title: 'पुरानी यादें' })
+    expect(matchesSearch('यादें', hindi)).toBe(true)
+    expect(matchesSearch('यादें', item)).toBe(false)
+  })
+
+  it('sees an edit at once, even when the id and dates are the same', () => {
+    expect(matchesSearch('sea', { ...item, title: 'By the sea' })).toBe(true)
+  })
+
+  it('stays quick on 5,000 items', () => {
+    const items = Array.from({ length: 5000 }, (_, i) => makeItem({ id: `${i}`, title: `Memory ${i}`, body: 'some longer words '.repeat(30) }))
+    semanticSearch('memory', items)
+    const start = performance.now()
+    semanticSearch('memory 42', items)
+    expect(performance.now() - start).toBeLessThan(500)
   })
 })
