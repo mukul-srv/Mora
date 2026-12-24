@@ -17,11 +17,6 @@ export default function Landing() {
         
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', maxWidth: 640 }}>
           
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 32 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--mora-moss)' }} />
-            <span style={{ fontFamily: 'var(--mora-font-sans)', fontSize: 10, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--mora-ink-3)' }}>Quietly here</span>
-          </div>
-
           <h1 style={{ fontFamily: 'var(--mora-font-serif)', fontSize: 'clamp(28px, 8.8vw, 56px)', fontWeight: 400, color: 'var(--mora-ink)', marginBottom: 24, lineHeight: 1.15, letterSpacing: '-0.02em' }}>
             Your saved world,<br />within reach again.
           </h1>

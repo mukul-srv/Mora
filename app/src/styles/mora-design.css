@@ -1837,6 +1837,8 @@
   max-width: 680px;
 }
 
+.m-archive > .m-hint { margin-bottom: 32px; }
+
 .m-archive-stat {
   font-family: var(--mora-font-serif);
   font-size: 15px;
@@ -3257,6 +3259,8 @@ body:has(.m-compose-modal) .m-companion-trigger { display: none; }
 /* `.mora a` underlines every link; these are not prose links. */
 .mora a.m-bottomnav-item,
 .mora a.m-avatar { border-bottom: 0; }
+.mora .m-bottomnav-item { color: var(--mora-ink-2); }
+.mora .m-bottomnav-item.is-active { color: var(--mora-ember); }
 .m-back { align-self: flex-start; }
 
 .m-topbar-left { margin-right: auto; }
@@ -3291,6 +3295,7 @@ body:has(.m-compose-modal) .m-companion-trigger { display: none; }
   .m-topbar .m-page-title { font-size: 28px; }
 
   .m-bottomnav { padding-left: 0; padding-right: 0; }
+  .m-archive { padding-left: 0; padding-right: 0; }
   .m-bottomnav-item { flex: 1 1 0; min-width: 0; padding: 8px 0; text-transform: none; letter-spacing: 0; }
 
   .m-related-item { grid-template-columns: 1fr; gap: 4px; }

@@ -84,7 +84,7 @@ export default function NudgeCenter() {
               >
                 <Eyebrow color="var(--mora-ember)">{featuredLabel(featured.reasons)}</Eyebrow>
                 <h2 className="m-wall-card-title">
-                  <button type="button" className="m-card-open" onClick={() => openItem(featured.id)}>”{ft}”</button>
+                  <button type="button" className="m-card-open" onClick={() => openItem(featured.id)}>“{ft}”</button>
                 </h2>
                 {fd ? <p className="m-wall-card-body">{fd}</p> : null}
                 <div className="m-wall-card-foot">
