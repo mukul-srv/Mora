@@ -69,7 +69,7 @@ export function initBridge(setItems) {
         : batchOutcomes.includes('partial') ? 'partial'
         : 'added'
       window.postMessage({ source: 'mora-extension-feedback', status }, window.location.origin)
-    }, 0)
+    }, 100) // React may apply the update a moment after setItems returns
   }
 
   window.addEventListener('message', handleMessage)

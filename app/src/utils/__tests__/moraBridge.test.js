@@ -145,7 +145,7 @@ describe('moraBridge — telling the extension what is stored', () => {
     let state = []
     const cleanup = initBridge(updater => { state = updater(state) })
     sendExtensionMessage([raw])
-    await new Promise(done => setTimeout(done, 10))
+    await new Promise(done => setTimeout(done, 150))
     cleanup()
     const told = post.mock.calls.map(([data]) => data).filter(data => data.type === 'CAPTURES_KEPT')
     post.mockRestore()
