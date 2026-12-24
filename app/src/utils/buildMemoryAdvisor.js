@@ -1,5 +1,3 @@
-const _cache = new Map()
-
 const PLATFORM_THEMES = new Set([
   'social media', 'video content', 'visual discovery', 'content creation', 'influencer marketing',
 ])
@@ -77,9 +75,6 @@ function dormantQuiet(resurfacingSignals) {
 export function buildMemoryAdvisor(items, evolution, resurfacingSignals, graph) {
   if (!Array.isArray(items) || items.length < 10) return { observations: [] }
 
-  const cacheKey = `${items.length}:${evolution?.periods?.length ?? 0}:${resurfacingSignals?.recurringThemes?.length ?? 0}:${graph?.edges?.length ?? 0}`
-  if (_cache.has(cacheKey)) return _cache.get(cacheKey)
-
   const observations = [
     crossPeriodRecurring(evolution),
     recentSurge(resurfacingSignals),
@@ -88,8 +83,5 @@ export function buildMemoryAdvisor(items, evolution, resurfacingSignals, graph) 
     dormantQuiet(resurfacingSignals),
   ].filter(Boolean).slice(0, 5)
 
-  const result = { observations }
-  if (_cache.size > 50) _cache.clear()
-  _cache.set(cacheKey, result)
-  return result
+  return { observations }
 }

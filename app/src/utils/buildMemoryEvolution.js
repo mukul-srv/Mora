@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 
 const THEME_PHRASE = {
@@ -187,7 +188,7 @@ function changeSignals(cur, prev, olderThemes, curMap, prevMap, curLen, prevLen)
 
 const EMPTY = { periods: [] }
 
-export function buildMemoryEvolution(items) {
+export const buildMemoryEvolution = memoByRef(function buildMemoryEvolution(items) {
   if (!Array.isArray(items) || items.length < 5) return EMPTY
 
   const groups = groupByMonth(items)
@@ -244,4 +245,4 @@ export function buildMemoryEvolution(items) {
   if (meaningful.length < 2) return EMPTY
 
   return { periods: meaningful.slice(0, 6) }
-}
+})

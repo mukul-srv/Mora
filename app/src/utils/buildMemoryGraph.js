@@ -1,23 +1,19 @@
+import { memoByRef } from './memoByRef'
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 
 const MAX_NODES = 25
 const MAX_EDGES = 50
 const MIN_EDGE_STRENGTH = 2
 
-const _cache = new Map()
-
 function getSemanticThemes(item) {
   const { themes } = enrichSemanticMetadata(item)
   return themes
 }
 
-export function buildMemoryGraph(items) {
+export const buildMemoryGraph = memoByRef(function buildMemoryGraph(items) {
   if (!Array.isArray(items) || items.length === 0) {
     return { nodes: [], edges: [] }
   }
-
-  const cacheKey = `${items.length}:${items[0]?.id ?? ''}:${items[items.length - 1]?.id ?? ''}`
-  if (_cache.has(cacheKey)) return _cache.get(cacheKey)
 
   const themeCount = new Map()
   const coCount = new Map()
@@ -58,10 +54,5 @@ export function buildMemoryGraph(items) {
 
   edges.sort((a, b) => b.strength - a.strength)
 
-  const result = { nodes, edges: edges.slice(0, MAX_EDGES) }
-
-  if (_cache.size > 50) _cache.clear()
-  _cache.set(cacheKey, result)
-
-  return result
-}
+  return { nodes, edges: edges.slice(0, MAX_EDGES) }
+})

@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 function groupByMonth(items) {
   const groups = {}
   for (const item of items) {
@@ -36,7 +37,7 @@ function capitalize(str) {
 
 const EMPTY = { evolvingTags: [], emergingSources: [], recurringThemes: [], shifts: [] }
 
-export function buildArchiveEvolution(items) {
+export const buildArchiveEvolution = memoByRef(function buildArchiveEvolution(items) {
   if (!Array.isArray(items) || items.length < 10) return EMPTY
 
   const groups = groupByMonth(items)
@@ -125,4 +126,4 @@ export function buildArchiveEvolution(items) {
     recurringThemes: recurringThemes.slice(0, 5),
     shifts: shifts.slice(0, 5),
   }
-}
+})

@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 import { buildMemoryEvolution } from './buildMemoryEvolution'
 import { buildResurfacingSignals } from './buildResurfacingSignals'
@@ -113,7 +114,7 @@ const EMPTY = {
   observations: [],
 }
 
-export function buildYearlyMemoryReview(items) {
+export const buildYearlyMemoryReview = memoByRef(function buildYearlyMemoryReview(items) {
   if (!Array.isArray(items) || items.length < 5) return EMPTY
 
   const now = Date.now()
@@ -208,4 +209,4 @@ export function buildYearlyMemoryReview(items) {
     strongestPeriod,
     observations: observations.slice(0, 6),
   }
-}
+})

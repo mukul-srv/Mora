@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 
 const DAY = 86400000
@@ -9,21 +10,16 @@ const TREND_WINDOW = 14 * DAY
 const TREND_MIN_COUNT = 2
 const WEAK_SIGNAL_THRESHOLD = 0.1
 
-const _cache = new Map()
-
 function getThemesForItem(item) {
   const tags = Array.isArray(item.tags) ? item.tags.map(t => t.toLowerCase()) : []
   const { themes: semanticThemes } = enrichSemanticMetadata(item)
   return [...new Set([...tags, ...semanticThemes])]
 }
 
-export function buildResurfacingSignals(items) {
+export const buildResurfacingSignals = memoByRef(function buildResurfacingSignals(items) {
   if (!Array.isArray(items) || items.length === 0) {
     return { recurringThemes: [], dormantThemes: [], revisitCandidates: [], trendCandidates: [] }
   }
-
-  const cacheKey = `${items.length}:${items[0]?.id ?? ''}:${items[items.length - 1]?.id ?? ''}`
-  if (_cache.has(cacheKey)) return _cache.get(cacheKey)
 
   const now = Date.now()
 
@@ -115,8 +111,5 @@ export function buildResurfacingSignals(items) {
     revisitCandidates.push(item)
   }
 
-  const result = { recurringThemes, dormantThemes, revisitCandidates, trendCandidates }
-  if (_cache.size > 50) _cache.clear()
-  _cache.set(cacheKey, result)
-  return result
-}
+  return { recurringThemes, dormantThemes, revisitCandidates, trendCandidates }
+})

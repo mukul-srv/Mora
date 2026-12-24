@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 import { enrichSemanticMetadata } from './enrichSemanticMetadata'
 
 const DAY = 86400000
@@ -99,7 +100,7 @@ function monthLabel(items) {
 
 const EMPTY = { month: '', totalItems: 0, dominantThemes: [], dominantSources: [], journalCount: 0, observations: [] }
 
-export function buildMonthlyMemoryReview(items) {
+export const buildMonthlyMemoryReview = memoByRef(function buildMonthlyMemoryReview(items) {
   if (!Array.isArray(items) || items.length === 0) return EMPTY
 
   const now = Date.now()
@@ -185,4 +186,4 @@ export function buildMonthlyMemoryReview(items) {
     journalCount,
     observations: observations.slice(0, 5),
   }
-}
+})

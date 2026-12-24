@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 // topic lifting: raw word → theme string(s) or null (null = suppress filler)
 const TOPIC_LIFT = {
   // filler / noise
@@ -282,13 +283,8 @@ function buildCleanDescription(raw) {
     .slice(0, 200)
 }
 
-const _cache = new Map()
-
-export function enrichSemanticMetadata(item) {
+export const enrichSemanticMetadata = memoByRef(function enrichSemanticMetadata(item) {
   if (!item) return { entities: [], themes: [], cleanTitle: '', cleanDescription: '', titleTransformed: false }
-
-  const cacheKey = item.id ? `${item.id}:${item.updatedAt || item.createdAt || 0}` : null
-  if (cacheKey && _cache.has(cacheKey)) return _cache.get(cacheKey)
 
   const rawTitle = item.title || ''
   const rawDesc = item.description || item.body || ''
@@ -304,10 +300,5 @@ export function enrichSemanticMetadata(item) {
   const titleTransformed = cleanTitle !== rawTitle.trim()
   const cleanDescription = buildCleanDescription(rawDesc)
 
-  const result = { entities, themes, cleanTitle, cleanDescription, titleTransformed }
-  if (cacheKey) {
-    if (_cache.size > 1000) _cache.clear()
-    _cache.set(cacheKey, result)
-  }
-  return result
-}
+  return { entities, themes, cleanTitle, cleanDescription, titleTransformed }
+})

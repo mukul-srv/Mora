@@ -1,3 +1,4 @@
+import { memoByRef } from './memoByRef'
 const WEEK = 7 * 24 * 60 * 60 * 1000
 
 function capitalize(str) {
@@ -33,7 +34,7 @@ function periodLabel(weekItems) {
   return `${fmt(earliest)}–${fmt(latest)}`
 }
 
-export function buildMemoryReview(items) {
+export const buildMemoryReview = memoByRef(function buildMemoryReview(items) {
   if (!Array.isArray(items) || items.length === 0) {
     return { period: 'This week', observations: [] }
   }
@@ -106,4 +107,4 @@ export function buildMemoryReview(items) {
     period: periodLabel(weekItems),
     observations: observations.slice(0, 5),
   }
-}
+})
