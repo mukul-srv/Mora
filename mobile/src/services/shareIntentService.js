@@ -2,9 +2,9 @@ import { routeSharedContent } from '../utils/routeSharedContent.js'
 import { normalizeMobileCapture } from '../utils/normalizeMobileCapture.js'
 
 const QUEUE_KEY = '__mora_share_queue__'
-const SEEN_KEY  = '__mora_share_seen__'
+const LEGACY_SEEN_KEY = '__mora_share_seen__'
 const MAX_QUEUE = 50
-const MAX_SEEN  = 200
+const DOUBLE_DELIVERY_MS = 10_000
 
 // --- persistence shim (replace with AsyncStorage on native) ---
 const store = {
@@ -24,15 +24,6 @@ function saveQueue(q) {
   store.set(QUEUE_KEY, q.slice(-MAX_QUEUE))
 }
 
-function loadSeen() {
-  return new Set(store.get(SEEN_KEY) ?? [])
-}
-
-function saveSeen(seen) {
-  const arr = [...seen]
-  store.set(SEEN_KEY, arr.slice(-MAX_SEEN))
-}
-
 // fingerprint that is stable across duplicate share events
 function fingerprint(payload) {
   const { url, text, title } = payload
@@ -43,19 +34,19 @@ function fingerprint(payload) {
 let ready = false
 let drainCallback = null  // (moraItem) => void — wired by app on launch
 const memQueue = []       // in-memory staging before drain
+const recent = new Map()  // fingerprint -> time, only to absorb double intent delivery
 
 function enqueue(payload) {
-  const seen = loadSeen()
-  const fp   = fingerprint(payload)
-  if (seen.has(fp)) return { status: 'duplicate', fp }
+  const fp  = fingerprint(payload)
+  const now = Date.now()
+  if (now - (recent.get(fp) ?? -Infinity) < DOUBLE_DELIVERY_MS) {
+    return { status: 'ignored', reason: 'double_delivery', fp }
+  }
+  recent.set(fp, now)
 
-  seen.add(fp)
-  saveSeen(seen)
-
-  const entry = { payload, fp, queuedAt: Date.now() }
-  const persisted = loadQueue()
-  persisted.push(entry)
-  saveQueue(persisted)
+  // Duplicates of stored items are the app's call: it knows what still exists
+  const entry = { payload, fp, queuedAt: now }
+  saveQueue([...loadQueue().filter(e => e.fp !== fp), entry])
   memQueue.push(entry)
 
   return { status: 'queued', fp }
@@ -74,29 +65,27 @@ function processEntry(entry) {
 function drain() {
   if (!ready || typeof drainCallback !== 'function') return
 
+  // memQueue covers entries that could not be persisted
   const persisted = loadQueue()
-  const toProcess = persisted.length ? persisted : memQueue
+  const toProcess = [...persisted, ...memQueue.filter(m => !persisted.some(p => p.fp === m.fp))]
 
   const succeeded = []
   const failed    = []
 
   for (const entry of toProcess) {
     try {
-      const item = processEntry(entry)
-      drainCallback(item)
+      drainCallback(processEntry(entry))
       succeeded.push(entry.fp)
     } catch {
       failed.push(entry.fp)
     }
   }
 
-  // clear only succeeded entries
-  if (succeeded.length) {
-    const remaining = loadQueue().filter(e => !succeeded.includes(e.fp))
-    saveQueue(remaining)
-    memQueue.length = 0
-    for (const e of remaining) memQueue.push(e)
-  }
+  // an entry leaves the queue only after the callback reports it stored
+  const remaining = toProcess.filter(e => !succeeded.includes(e.fp))
+  saveQueue(remaining)
+  memQueue.length = 0
+  memQueue.push(...remaining)
 
   return { succeeded: succeeded.length, failed: failed.length }
 }
@@ -122,6 +111,7 @@ export function handleShareIntent(payload = {}) {
  */
 export function initShareService(onItem) {
   if (typeof onItem !== 'function') throw new Error('initShareService: onItem must be a function')
+  try { globalThis.localStorage?.removeItem(LEGACY_SEEN_KEY) } catch {}
   drainCallback = onItem
   ready = true
   return drain()
@@ -136,11 +126,11 @@ export function getPendingCount() {
 }
 
 /**
- * Hard-reset — clears queue and seen index. For testing / sign-out.
+ * Hard-reset — clears queue and double-delivery guard. For testing / sign-out.
  */
 export function resetShareService() {
   saveQueue([])
-  saveSeen(new Set())
+  recent.clear()
   memQueue.length = 0
   ready = false
   drainCallback = null

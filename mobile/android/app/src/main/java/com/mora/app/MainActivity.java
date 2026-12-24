@@ -93,6 +93,8 @@ public class MainActivity extends BridgeActivity {
 
     private void extractShareIntent(Intent intent) {
         if (intent == null) return;
+        // Reopening from recents redelivers the old share; it would restore deleted items
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String action = intent.getAction();
         String type   = intent.getType();
         if (action == null || type == null) return;
@@ -145,10 +147,11 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void deliverViaEval() {
-        String json = consumePendingShare();
-        if (json == null) return;
+        if (pendingShareJson == null) return;
+        // Consume only once the JS bridge exists, otherwise the share stays pending
         final String script =
-            "if(window.__moraBridge){window.__moraBridge.receiveSharePayload(" + json + ");}";
+            "if(window.__moraBridge){var p=window.__moraNativeAndroid.getPendingShare();"
+            + "if(p){window.__moraBridge.receiveSharePayload(JSON.parse(p));}}";
         getBridge().getWebView().post(() ->
             getBridge().getWebView().evaluateJavascript(script, null)
         );
