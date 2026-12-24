@@ -1,102 +1,56 @@
-# Mora 🌌
+# Mora
 
 <p align="center">
-  <img src="mora_banner.svg" alt="Mora Banner" width="800">
+  <img src="mora_banner.svg" alt="Mora" width="800">
 </p>
 
-Mora is a local persistent memory operating system for personal content curation. It acts as an intelligence layer between fragmented digital saves and a cohesive visual archive. 🧠
+Mora is a calm, local-first memory companion. It keeps the links, notes and passing thoughts you want nearby, and brings them back when they matter. Your memories stay on your device: there is no account and no server. Saving a link can fetch that page's title and image.
 
-## 🎨 Design Philosophy
+## Ways in
 
-Mora is a calm, premium archival memory companion — closer to Apple Journal, Readwise Reader, and Are.na than to a productivity dashboard. The design features:
-* 📄 **Surfaces**: Warm paper background (#F5F0E6)
-* 🔥 **Accents**: Single ember accent color
-* ✒️ **Typography**: Editorial serif type with ink-like text
-* 🌌 **Layout**: Generous whitespace and considered composition
+- **In the app**: write a thought or paste a link.
+- **Browser extension**: the toolbar button, the right-click menu or a keyboard shortcut. See [mora-extension/README.md](mora-extension/README.md).
+- **Android share sheet**: share a link or text to Mora. Photos and files are not supported yet.
 
-## 📈 System Implementation Status
+## Project layout
 
-### ✅ Completed Phases
-* 🏗️ **Phase 1: Foundation** - Migration from static UI to a dynamic React application utilizing Vite.
-* 💾 **Phase 2: State Management** - Implementation of global state via React Context with localStorage persistence.
-* 🖱️ **Phase 3: Core Operations** - Full CRUD functionality for content items and interactive detail views.
-* 🌌 **Phase 4: Intelligence Layer** - Integration of search, type filtering, and semantic grouping through Constellations.
-* 📂 **Phase 5: Portability** - Development of JSON based backup, validation, and restoration systems.
-* 🛠️ **Phase 6: Normalization** - Establishment of a canonical item schema and automated normalization logic.
-* 📓 **Phase 7: Journal Integration** - Addition of lightweight thought-capture journal entries as first-class items.
-* 🧠 **Phase 8: Memory Superpowers** - Implementation of advanced memory utilities, familiar memory signals, and resurfacing algorithms.
+| Folder | What it holds |
+|---|---|
+| `app/` | The web app: React 19, Vite, React Router, plain CSS with design tokens in `app/src/styles/tokens.css` |
+| `shared/` | Capture rules used by both the app and the mobile code |
+| `mobile/` | Capacitor Android shell and share handling |
+| `mora-extension/` | Chrome extension (Manifest V3) |
+| `e2e/` | Playwright smoke test |
 
-### ✨ Current Features
-* 🖼️ **Moodboard**: Central hub for daily content interaction with resurfaced memories.
-* 🕸️ **Constellations**: Semantic map for tag-based content grouping.
-* 🔔 **Nudge Center**: Rule-based resurfacing of saved content.
-* 📓 **Journal**: Lightweight thought-capture for personal reflections.
-* 🧠 **Memory Insights**: Advanced algorithms for familiar memory signals and content clustering.
-* 🔍 **Capture Engine**: Logic for source and type inference from URLs.
-* 🔒 **Local Persistence**: Data remains entirely on the client side.
+## Development
 
-## 📅 Future Development Roadmap
+Needs Node 24.
 
-### 🚀 Immediate Objectives
-* 📥 **Universal Intake**: Expansion of capture paths including browser extensions and mobile share sheets.
-* 🔌 **Passive Integration**: Automated background capture from platform APIs.
-* 🤖 **Refined Intelligence**: Advanced clustering algorithms for automated content categorization.
+```bash
+npm install
+npm run dev       # http://localhost:5173
+npm test          # app, shared and mobile unit tests
+npm run lint
+npm run build
+npm run test:e2e  # after a build; first run: npx playwright install chromium
+```
 
-### 🔭 Long Term Vision
-* 🔄 **Cross Platform Sync**: Secure, end to end encrypted synchronization between devices.
-* 🔎 **Deep Search**: Full text indexing and semantic search capabilities.
-* 🌐 **Offline First Architecture**: Robust support for disconnected environments with conflict resolution.
+### Android
 
-## ⚙️ Technical Architecture
+Needs the Android SDK and Java 21.
 
-### 💻 Tech Stack
-* **Framework**: React 19 via Vite
-* **Routing**: React Router
-* **Styling**: Tailwind CSS
-* **Typography**: Space Grotesk and Inter
-* **Icons**: Material Symbols (Rounded)
+```bash
+npm run build
+cd mobile
+npm install
+npx cap sync android
+npx cap open android
+```
 
-### 📊 Data Schema
-All content items are normalized to the following structure:
+### Extension
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `id` | String | Unique internal identifier |
-| `title` | String | Human readable label |
-| `url` | String | Source URL |
-| `source` | String | Normalized source (e.g., youtube, spotify) |
-| `type` | String | Content category |
-| `tags` | Array | Semantic labels |
-| `metadata` | Object | Supplemental data |
-| `raw` | Object | Original input object |
+Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `mora-extension/`. It delivers to the app at `http://localhost:5173`; its README explains how to change that address.
 
-## 📁 Project Structure
+## Your data
 
-The project is structured as a monorepo containing the main web application and a browser extension:
-
-*   `/app`: The main React application (Vite, React 19, Tailwind CSS).
-*   `/mora-extension`: The Chrome extension for capturing and sending data to the main app.
-*   `package.json`: The root workspace configuration managing the scripts and dependencies.
-
-## 🚀 Local Development
-
-1. **Install dependencies** (from the root, this will install workspace dependencies):
-   ```bash
-   npm install
-   ```
-2. **Start development server** (starts the Vite app):
-   ```bash
-   npm run dev
-   ```
-3. **Build for production** (builds the Vite app):
-   ```bash
-   npm run build
-   ```
-
-### 🧩 Browser Extension
-
-To load the capture extension locally:
-1. Open Chrome and navigate to `chrome://extensions/`.
-2. Enable **Developer mode** in the top right corner.
-3. Click **Load unpacked** and select the `mora-extension` directory inside this project.
-4. The extension communicates directly with the web app running at `http://localhost:5173`.
+Settings can export everything to a JSON file and read it back in. Mora saves a backup before every import.
