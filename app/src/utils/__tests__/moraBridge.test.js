@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { initBridge } from '../moraBridge'
-import { save } from '../storage'
+import { load, save } from '../storage'
 
-vi.mock('../storage', () => ({ save: vi.fn(async () => true) }))
+vi.mock('../storage', () => ({ load: vi.fn(() => []), save: vi.fn(async () => true) }))
 
 const INSTAGRAM_CDN = 'https://scontent.cdninstagram.com/img.jpg'
 
@@ -140,9 +140,10 @@ describe('moraBridge — Instagram first-save thumbnail persistence', () => {
 })
 
 describe('moraBridge — telling the extension what is stored', () => {
-  const send = async raw => {
+  const send = async (raw, stored = state => state) => {
     const post = vi.spyOn(window, 'postMessage').mockImplementation(() => {})
     let state = []
+    load.mockImplementation(() => stored(state))
     const cleanup = initBridge(updater => { state = updater(state) })
     sendExtensionMessage([raw])
     await new Promise(done => setTimeout(done, 150))
@@ -157,6 +158,16 @@ describe('moraBridge — telling the extension what is stored', () => {
     const { state, told } = await send(raw)
     expect(save).toHaveBeenLastCalledWith('mora_items', state)
     expect(told).toContainEqual({ source: 'mora-app', type: 'CAPTURES_KEPT', ids: [raw.id] })
+  })
+
+  it('does not write over a newer list', async () => {
+    const newer = { id: 'j1', title: 'Kept a moment later' }
+    const { state } = await send(makeInstagramRaw(), list => [...list, newer])
+    expect(save).toHaveBeenLastCalledWith('mora_items', [...state, newer])
+  })
+
+  it('says nothing while the list does not hold them yet', async () => {
+    expect((await send(makeInstagramRaw(), () => [])).told).toEqual([])
   })
 
   it('says nothing when they could not be stored', async () => {

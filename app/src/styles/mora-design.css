@@ -3302,7 +3302,6 @@ body:has(.m-compose-modal) .m-companion-trigger { display: none; }
 }
 
 @media (max-width: 360px) {
-  .m-bottomnav-item { font-size: 9px; }
   .m-familiar { padding: 0 24px; }
 }
 

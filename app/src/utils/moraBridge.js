@@ -1,5 +1,5 @@
 import { captureItem } from './captureItem'
-import { save } from './storage'
+import { load, save } from './storage'
 import { deduplicateCapture, normalizeUrl } from './deduplicateCapture'
 
 const MAX_BRIDGE_PAYLOAD = 50
@@ -15,7 +15,7 @@ export function initBridge(setItems) {
     if (!payload.every(p => p !== null && typeof p === 'object')) return
 
     const batchOutcomes = []
-    let kept = null
+    const addedUrls = []
 
     setItems(current => {
       let next = [...current]
@@ -47,6 +47,7 @@ export function initBridge(setItems) {
           } else {
             batchOutcomes.push(candidate.thumbnail ? 'added' : 'partial')
             next.push(candidate)
+            addedUrls.push(candidate.url)
             if (candidate.title) seenTitles.add(candidate.title.toLowerCase())
             changed = true
           }
@@ -54,14 +55,15 @@ export function initBridge(setItems) {
           batchOutcomes.push('invalid')
         }
       }
-      kept = changed ? next : current
-      return kept
+      return changed ? next : current
     })
 
     setTimeout(async () => {
       if (batchOutcomes.length === 0) return
       // The extension keeps its copy until this says the captures are stored
-      if (!await save('mora_items', kept)) return
+      const stored = load('mora_items', [])
+      if (!addedUrls.every(url => stored.some(item => item.url === url))) return
+      if (!await save('mora_items', stored)) return
       window.postMessage({ source: 'mora-app', type: 'CAPTURES_KEPT', ids: payload.map(p => p.id) }, window.location.origin)
       const allInvalid = batchOutcomes.every(o => o === 'invalid')
       const status = allInvalid ? 'nothing_valid'
@@ -69,7 +71,7 @@ export function initBridge(setItems) {
         : batchOutcomes.includes('partial') ? 'partial'
         : 'added'
       window.postMessage({ source: 'mora-extension-feedback', status }, window.location.origin)
-    }, 100) // React may apply the update a moment after setItems returns
+    }, 100) // React may apply the update a moment after setItems returns, and the app then stores the list
   }
 
   window.addEventListener('message', handleMessage)
