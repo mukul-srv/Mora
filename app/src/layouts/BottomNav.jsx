@@ -29,7 +29,7 @@ export default function BottomNav({ onCapture, captureAck = false }) {
       })}
       <button type="button" className="m-bottomnav-item m-bottomnav-mora" onClick={onCapture} aria-label="Capture a thought">
         <i className="ph ph-bookmark-simple" />
-        <span role="status">{captureAck ? 'Kept.' : 'Capture'}</span>
+        <span>{captureAck ? 'Kept.' : 'Capture'}</span>
       </button>
     </nav>
   )

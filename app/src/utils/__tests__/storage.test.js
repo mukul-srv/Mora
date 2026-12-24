@@ -9,7 +9,7 @@ describe('storage', () => {
     save('a', 1)
     expect(hasStorageError()).toBe(true)
     vi.stubGlobal('localStorage', { setItem: () => {} })
-    save('b', 1)
+    expect(save('b', 1)).toBe(true)
     expect(hasStorageError()).toBe(true)
     save('a', 1)
     expect(hasStorageError()).toBe(false)

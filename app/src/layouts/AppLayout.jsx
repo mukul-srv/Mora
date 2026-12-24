@@ -7,7 +7,7 @@ import JournalComposeModal from '../components/JournalComposeModal'
 import FloatingCompanion from '../components/FloatingCompanion'
 import { useApp } from '../context/AppContext'
 import { logEvent } from '../utils/eventLogger'
-import { save, hasStorageError } from '../utils/storage'
+import { save } from '../utils/storage'
 
 const EMPTY_DRAFT = { text: '', tags: '' }
 
@@ -34,8 +34,7 @@ export default function AppLayout() {
 
   const handleComposeSave = (entry) => {
     // Write first: if the device refuses, the modal stays open with the words in it.
-    save('mora_items', [entry, ...items])
-    if (hasStorageError()) return false
+    if (!save('mora_items', [entry, ...items])) return false
 
     setItems(prev => [entry, ...prev])
     logEvent(entry.id, 'save')
@@ -58,6 +57,7 @@ export default function AppLayout() {
           <Outlet context={{ query, setQuery, openCompose }} />
         </div>
       </main>
+      <span role="status" className="m-visually-hidden">{captureAck ? 'Kept.' : ''}</span>
       <BottomNav onCapture={openCompose} captureAck={captureAck} />
       {isComposeOpen ? (
         <JournalComposeModal

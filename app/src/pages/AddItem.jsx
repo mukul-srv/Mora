@@ -27,6 +27,9 @@ export default function AddItem() {
 function EditForm({ existingItem }) {
   const navigate = useNavigate()
   const { updateItem } = useApp()
+  // Edit the words wherever this memory holds them; shared text lives in description
+  const wordsKey = existingItem.body || !existingItem.description ? 'body' : 'description'
+  const hasWords = Boolean(existingItem.body) || !existingItem.url
 
   const [formData, setFormData] = useState(() => ({
     title: existingItem.title,
@@ -36,6 +39,7 @@ function EditForm({ existingItem }) {
     tags: existingItem.tags ? existingItem.tags.join(', ') : '',
     mood: existingItem.mood || '',
     url: existingItem.url || '',
+    [wordsKey]: existingItem[wordsKey] || '',
   }))
 
   const handleChange = (e) => {
@@ -108,6 +112,20 @@ function EditForm({ existingItem }) {
             <p className="m-form-hint">Will be derived from the URL if left empty.</p>
           )}
         </div>
+
+        {hasWords ? (
+            <div className="m-form-group">
+              <label htmlFor="words" className="m-form-label">Your words</label>
+              <textarea
+                id="words"
+                name={wordsKey}
+                value={formData[wordsKey]}
+                onChange={handleChange}
+                rows={8}
+                className="m-form-input"
+              />
+            </div>
+        ) : null}
 
         <div className="m-form-group">
           <label htmlFor="source" className="m-form-label">

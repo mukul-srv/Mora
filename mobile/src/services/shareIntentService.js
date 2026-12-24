@@ -3,7 +3,6 @@ import { normalizeMobileCapture } from '../utils/normalizeMobileCapture.js'
 
 const QUEUE_KEY = '__mora_share_queue__'
 const LEGACY_SEEN_KEY = '__mora_share_seen__'
-const MAX_QUEUE = 50
 const DOUBLE_DELIVERY_MS = 10_000
 
 // --- persistence shim (replace with AsyncStorage on native) ---
@@ -21,7 +20,7 @@ function loadQueue() {
 }
 
 function saveQueue(q) {
-  store.set(QUEUE_KEY, q.slice(-MAX_QUEUE))
+  store.set(QUEUE_KEY, q)
 }
 
 // fingerprint that is stable across duplicate share events

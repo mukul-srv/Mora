@@ -4,11 +4,17 @@ const MORA_APP_PATTERN = `${MORA_APP_ORIGIN}/*`;
 const MENU_ID = "mora-keep";
 const WEB_PATTERNS = ["http://*/*", "https://*/*"];
 
+// One write at a time, or two quick captures would overwrite each other
+let writes = Promise.resolve();
 function queueCapture(payload) {
+  writes = writes.then(() => new Promise((done) => writeCapture(payload, done)));
+}
+
+function writeCapture(payload, done) {
   const { url, title, description, thumbnail, source, type, selectedText, metadata } = payload;
 
   chrome.storage.local.get({ mora_capture_queue: [] }, (result) => {
-    const queue = [...result.mora_capture_queue];
+    const queue = [...(result?.mora_capture_queue ?? [])];
 
     const item = {
       id: crypto.randomUUID(),
@@ -27,6 +33,7 @@ function queueCapture(payload) {
     queue.push(item);
 
     chrome.storage.local.set({ mora_capture_queue: queue }, () => {
+      done();
       if (chrome.runtime.lastError) return;
       chrome.tabs.query({ url: MORA_APP_PATTERN }, (tabs) => {
         for (const tab of tabs) {
@@ -70,7 +77,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!info.linkUrl) {
     if (tab?.id !== undefined) captureTab(tab.id);
   } else if (/^https?:/i.test(info.linkUrl)) {
-    queueCapture({ url: info.linkUrl, title: info.selectionText || "" });
+    queueCapture({ url: info.linkUrl, title: "" });
   }
 });
 

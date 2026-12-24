@@ -31,7 +31,8 @@ public class MainActivity extends BridgeActivity {
         createNotificationChannel();
         requestNotificationPermission();
         getBridge().getWebView().addJavascriptInterface(new NativeBridge(), "__moraNativeAndroid");
-        extractShareIntent(getIntent());
+        // A recreated activity still holds the old share intent
+        if (savedInstanceState == null) extractShareIntent(getIntent());
     }
 
     @Override

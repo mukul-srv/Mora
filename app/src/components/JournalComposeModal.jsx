@@ -56,8 +56,8 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
   }
 
   return createPortal(
-    <div className="m-compose-modal-scrim" onClick={onClose}>
-      <div ref={dialogRef} className="m-compose-modal" onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mora-compose-title">
+    <div className="m-compose-modal-scrim" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+      <div ref={dialogRef} className="m-compose-modal" role="dialog" aria-modal="true" aria-labelledby="mora-compose-title">
         <header className="m-compose-modal-head">
           <span id="mora-compose-title" className="m-eyebrow">A THOUGHT</span>
           <button type="button" onClick={onClose} className="m-compose-modal-close" aria-label="Close capture">
