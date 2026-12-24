@@ -170,6 +170,8 @@ const TOPIC_LIFT = {
   spirituality: 'Spirituality',
 }
 
+const THEME_NAMES = new Map(Object.values(TOPIC_LIFT).flat().filter(Boolean).map(t => [t.toLowerCase(), t]))
+
 // words mapping to null — exported for tagFreq filtering
 export const FILLER_WORDS = new Set(
   Object.entries(TOPIC_LIFT)
@@ -302,3 +304,12 @@ export const enrichSemanticMetadata = memoByRef(function enrichSemanticMetadata(
 
   return { entities, themes, cleanTitle, cleanDescription, titleTransformed }
 })
+
+// Tags and lifted themes, one spelling each, so "reading" and "Reading" count once.
+export function itemThemes(item) {
+  const tags = Array.isArray(item.tags) ? item.tags : []
+  const names = [...tags, ...enrichSemanticMetadata(item).themes]
+    .map(name => String(name || '').toLowerCase())
+    .map(key => THEME_NAMES.get(key) || key)
+  return [...new Set(names)]
+}

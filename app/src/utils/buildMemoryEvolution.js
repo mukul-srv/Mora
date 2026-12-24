@@ -1,5 +1,5 @@
 import { memoByRef } from './memoByRef'
-import { enrichSemanticMetadata } from './enrichSemanticMetadata'
+import { itemThemes } from './enrichSemanticMetadata'
 
 const THEME_PHRASE = {
   'Online Income': 'building income online',
@@ -68,12 +68,6 @@ function cap(str) {
   return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
-function getThemesForItem(item) {
-  const tags = Array.isArray(item.tags) ? item.tags : []
-  const { themes } = enrichSemanticMetadata(item)
-  return [...new Set([...tags, ...themes])]
-}
-
 function groupByMonth(items) {
   const groups = {}
   for (const item of items) {
@@ -95,7 +89,7 @@ function periodLabel(key) {
 function buildThemeMap(items) {
   const map = {}
   for (const item of items) {
-    for (const theme of getThemesForItem(item)) {
+    for (const theme of itemThemes(item)) {
       if (!theme || PLATFORM_THEMES.has(theme)) continue
       map[theme] = (map[theme] || 0) + 1
     }

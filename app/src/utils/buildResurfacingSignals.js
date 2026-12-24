@@ -1,5 +1,5 @@
 import { memoByRef } from './memoByRef'
-import { enrichSemanticMetadata } from './enrichSemanticMetadata'
+import { itemThemes } from './enrichSemanticMetadata'
 
 const DAY = 86400000
 
@@ -9,12 +9,6 @@ const DORMANT_WINDOW = 30 * DAY
 const TREND_WINDOW = 14 * DAY
 const TREND_MIN_COUNT = 2
 const WEAK_SIGNAL_THRESHOLD = 0.1
-
-function getThemesForItem(item) {
-  const tags = Array.isArray(item.tags) ? item.tags.map(t => t.toLowerCase()) : []
-  const { themes: semanticThemes } = enrichSemanticMetadata(item)
-  return [...new Set([...tags, ...semanticThemes])]
-}
 
 export const buildResurfacingSignals = memoByRef(function buildResurfacingSignals(items) {
   if (!Array.isArray(items) || items.length === 0) {
@@ -28,7 +22,7 @@ export const buildResurfacingSignals = memoByRef(function buildResurfacingSignal
   for (const item of items) {
     const ts = item.createdAt || 0
     const isRecent = ts > now - TREND_WINDOW
-    const themes = getThemesForItem(item)
+    const themes = itemThemes(item)
     for (const theme of themes) {
       if (!theme) continue
       if (!themeMap[theme]) themeMap[theme] = { count: 0, first: ts, last: ts, recentCount: 0 }
@@ -68,7 +62,7 @@ export const buildResurfacingSignals = memoByRef(function buildResurfacingSignal
   const scored = items
     .filter(item => (now - (item.createdAt || 0)) > 7 * DAY)
     .map(item => {
-      const themes = getThemesForItem(item)
+      const themes = itemThemes(item)
       const tags = Array.isArray(item.tags) ? item.tags : []
       const age = now - (item.createdAt || 0)
 
