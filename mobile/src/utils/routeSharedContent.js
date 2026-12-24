@@ -4,24 +4,7 @@ import { extractInstagramShare } from './extractInstagramShare.js'
 import { extractPinterestShare } from './extractPinterestShare.js'
 import { extractYouTubeShare }   from './extractYouTubeShare.js'
 import { extractSpotifyShare }   from './extractSpotifyShare.js'
-import { safeParseUrl } from './urlUtils.js'
-
-const PLATFORM_PATTERNS = [
-  { platform: 'instagram', test: h => h.includes('instagram.com') },
-  { platform: 'pinterest', test: h => h.includes('pinterest.com') || h.includes('pin.it') },
-  { platform: 'youtube',   test: h => h.includes('youtube.com') || h.includes('youtu.be') },
-  { platform: 'spotify',   test: h => h.includes('spotify.com') },
-]
-
-function detectPlatform(url) {
-  const parsed = safeParseUrl(url)
-  if (!parsed) return 'generic'
-  const h = parsed.hostname.toLowerCase()
-  for (const { platform, test } of PLATFORM_PATTERNS) {
-    if (test(h)) return platform
-  }
-  return 'generic'
-}
+import { safeParseUrl, inferPlatform } from '../../../shared/capture.js'
 
 function inferContentType(platform, url) {
   switch (platform) {
@@ -53,7 +36,7 @@ const EXTRACTORS = {
  *
  * Shape:
  * {
- *   platform: 'instagram' | 'pinterest' | 'youtube' | 'spotify' | 'generic',
+ *   platform: a name from inferPlatform, or 'generic',
  *   contentType: string,
  *   normalizeReady: boolean,
  *   extracted: object | null,
@@ -62,7 +45,7 @@ const EXTRACTORS = {
  */
 export function routeSharedContent(input = {}) {
   const { url, text } = input
-  const platform = detectPlatform(url)
+  const platform = inferPlatform(url) ?? 'generic'
   const extractor = EXTRACTORS[platform] || null
 
   return {
@@ -73,5 +56,3 @@ export function routeSharedContent(input = {}) {
     input,
   }
 }
-
-export { detectPlatform }

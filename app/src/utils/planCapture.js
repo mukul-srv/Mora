@@ -1,7 +1,7 @@
 import { captureItem } from './captureItem.js'
 import { createJournalEntry } from './createJournalEntry.js'
 import { deduplicateCapture } from './deduplicateCapture.js'
-import { safeParseUrl } from './normalizeCapture.js'
+import { safeParseUrl } from '../../../shared/capture.js'
 
 function parseTags(value) {
   return value

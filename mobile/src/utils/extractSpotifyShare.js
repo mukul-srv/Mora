@@ -1,4 +1,4 @@
-import { safeParseUrl } from './urlUtils.js'
+import { safeParseUrl } from '../../../shared/capture.js'
 
 function inferSpotifyType(parsed) {
   if (!parsed) return 'song'

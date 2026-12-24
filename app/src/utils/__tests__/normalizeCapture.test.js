@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { inferTitle, inferSource, normalizeItem, isValidThumbnailUrl } from '../normalizeCapture'
+import { inferTitle, normalizeItem } from '../normalizeCapture'
+import { inferSource, inferPlatform, isValidThumbnailUrl } from '../../../../shared/capture.js'
 import { captureItem } from '../captureItem'
 
 // --- inferTitle ---
@@ -347,5 +348,16 @@ describe('editing an existing item', () => {
   it('stores rewritten and emptied words', () => {
     expect(captureItem({ title: 'B', body: 'new' }, kept).body).toBe('new')
     expect(captureItem({ title: 'B', body: '' }, kept).body).toBe('')
+  })
+})
+
+describe('inferPlatform', () => {
+  it('matches whole domains, not look-alikes', () => {
+    expect(inferPlatform('https://netflix.com/title/1')).toBe(null)
+    expect(inferPlatform('https://www.dropbox.com/s/a')).toBe(null)
+    expect(inferPlatform('https://mobile.x.com/a')).toBe('x')
+    expect(inferPlatform('https://in.pinterest.com/pin/1')).toBe('pinterest')
+    expect(inferPlatform('https://www.pinterest.co.uk/pin/1')).toBe('pinterest')
+    expect(inferPlatform('https://pin.it/abc')).toBe('pinterest')
   })
 })
