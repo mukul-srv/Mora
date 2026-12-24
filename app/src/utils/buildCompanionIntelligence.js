@@ -76,13 +76,13 @@ function dormant(resurfacingSignals) {
   return `${cap(phrase(top.theme))}, which once appeared frequently, hasn't shown up in ${timeStr}.`
 }
 
-function specific(query, context, evolution, monthlyReview) {
+function specific(query, context, evolution) {
   const { themes = [], sources = [], observations = [], relevantMemories = [], entities = [] } = context || {}
 
   if (relevantMemories.length === 0) return 'Nothing in your memories closely matches that.'
 
   const q = phrase(query.trim())
-  let core = ''
+  let core
 
   if (themes.length >= 2) {
     core = `${cap(phrase(themes[0]))} and ${phrase(themes[1])} come up together across your memories`
@@ -113,16 +113,16 @@ export function buildCompanionIntelligence(query, context, reviews, monthlyRevie
   if (!query) return { response: '', supportingSignals: [] }
 
   const intent = detectIntent(query)
-  let response = null
+  let response
 
   if (intent === 'lately') response = lately(context, monthlyReview, evolution, resurfacingSignals)
   else if (intent === 'changed') response = changed(evolution, resurfacingSignals, monthlyReview)
   else if (intent === 'recurring') response = recurring(resurfacingSignals, evolution)
   else if (intent === 'dormant') response = dormant(resurfacingSignals)
-  else response = specific(query, context, evolution, monthlyReview)
+  else response = specific(query, context, evolution)
 
   // Fallback chain
-  if (!response && context?.relevantMemories?.length > 0) response = specific(query, context, evolution, monthlyReview)
+  if (!response && context?.relevantMemories?.length > 0) response = specific(query, context, evolution)
   if (!response && reviews?.observations?.length > 0) response = reviews.observations[0]
   if (!response && monthlyReview?.observations?.length > 0) response = monthlyReview.observations[0]
   if (!response) response = 'Your archive holds the answer, but the signal is faint.'

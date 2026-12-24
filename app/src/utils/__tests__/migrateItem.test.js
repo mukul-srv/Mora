@@ -6,8 +6,18 @@ describe('migrateItem', () => {
     expect(migrateItem(null)).toBeNull()
   })
 
-  it('returns null for non-journal item with null url', () => {
-    expect(migrateItem({ type: 'note', title: 'Test' })).toBeNull()
+  it('keeps a url-less item that has content, with url null', () => {
+    for (const content of [{ title: 'Test' }, { text: 'shared text' }, { thumbnail: 'https://x.test/a.jpg' }]) {
+      expect(migrateItem({ type: 'note', ...content })?.url).toBeNull()
+    }
+  })
+
+  it('drops a url-less empty shell', () => {
+    expect(migrateItem({ type: 'note', title: '  ' })).toBeNull()
+  })
+
+  it('keeps unknown metadata keys', () => {
+    expect(migrateItem({ title: 'x', metadata: { creator: 'A' } }).metadata.creator).toBe('A')
   })
 
   it('returns null for non-journal item with numeric url', () => {

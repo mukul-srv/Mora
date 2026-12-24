@@ -14,7 +14,7 @@ export function buildCompanionInsight(query, context) {
   const q = query.trim().toLowerCase()
   const top = themes[0]
 
-  let core = ''
+  let core
 
   if (themes.length >= 2) {
     core = `${cap(themes[0])} and ${themes[1]} come up together across your memories`

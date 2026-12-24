@@ -1,7 +1,6 @@
 const DAY = 86400000
 
 export function buildTimelineGroups(items) {
-  const now = Date.now()
   const todayStart = new Date().setHours(0, 0, 0, 0)
   const weekStart = todayStart - new Date().getDay() * DAY
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()

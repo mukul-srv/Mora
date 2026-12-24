@@ -27,11 +27,12 @@ export default function AddItem() {
 
   useEffect(() => {
     if (existingItem) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- load the edited item into the form
       setFormData({
         title: existingItem.title,
         source: existingItem.source,
         filterKey: existingItem.type,
-        imageUrl: existingItem.metadata?.thumbnail || '',
+        imageUrl: existingItem.metadata?.thumbnail || existingItem.thumbnail || '',
         tags: existingItem.tags ? existingItem.tags.join(', ') : '',
         mood: existingItem.mood || '',
         url: existingItem.url || '',

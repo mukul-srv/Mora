@@ -47,7 +47,7 @@ const SOURCE_TO_CAPTURE_TYPE = {
 }
 
 // Media packaging noise not covered by buildDisplayMemory site-suffix strip
-const TITLE_MEDIA_NOISE = /\s*[\[(](Official\s+(?:Video|Music\s+Video|Audio|Lyric\s+Video)|Full\s+(?:Movie|Film|Video|Episode)|HD|4K|720p|1080p|MV)[\])](\s*[\[(][^\])\s]+[\])])*\s*$/gi
+const TITLE_MEDIA_NOISE = /\s*[[(](Official\s+(?:Video|Music\s+Video|Audio|Lyric\s+Video)|Full\s+(?:Movie|Film|Video|Episode)|HD|4K|720p|1080p|MV)[\])](\s*[[(][^\])\s]+[\])])*\s*$/gi
 
 function normalizeSource(raw) {
   if (!raw || typeof raw !== 'string') return 'Web'

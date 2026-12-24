@@ -32,8 +32,6 @@ export function buildMemoryContext(query = '', items, signals = {}) {
   const q = typeof query === 'string' ? query.trim() : ''
   const parsed = q ? parseMemoryQuery(q) : null
 
-  const byRecency = [...items].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-
   // Source filter
   let pool = items
   if (parsed?.sourceFilters?.length > 0) {

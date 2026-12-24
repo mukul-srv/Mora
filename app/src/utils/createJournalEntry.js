@@ -1,3 +1,4 @@
+import { newId } from './newId.js'
 import { extractTags } from './normalizeCapture.js'
 
 const STOPWORDS = new Set([
@@ -25,7 +26,7 @@ export function createJournalEntry(text) {
   const body = (text || '').trim()
   const now = Date.now()
   return {
-    id: String(now),
+    id: newId(),
     title: autoTitle(body),
     url: null,
     source: 'mora',

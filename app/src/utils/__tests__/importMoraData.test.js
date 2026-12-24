@@ -83,8 +83,8 @@ describe('importMoraData', () => {
     expect(result.data.items).toHaveLength(1)
   })
 
-  it('filters items that fail migrateItem (no url, non-journal)', () => {
-    const bad = { ...VALID_ITEM, url: null, type: 'link' }
+  it('filters items that fail migrateItem (empty shell, no url)', () => {
+    const bad = { type: 'link', url: null }
     const json = makeBackup({ items: [bad] })
     const result = importMoraData(json)
     expect(result.ok).toBe(true)
