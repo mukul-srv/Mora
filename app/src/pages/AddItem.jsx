@@ -31,6 +31,7 @@ function EditForm({ existingItem }) {
   const wordsKey = existingItem.body || !existingItem.description ? 'body' : 'description'
   const hasWords = Boolean(existingItem.body) || !existingItem.url
 
+  const [missing, setMissing] = useState(false)
   const [formData, setFormData] = useState(() => ({
     title: existingItem.title,
     source: existingItem.source,
@@ -51,7 +52,7 @@ function EditForm({ existingItem }) {
     e.preventDefault()
 
     if (!formData.title.trim() && !formData.url) {
-      alert('Title or URL is required')
+      setMissing(true)
       return
     }
 
@@ -76,6 +77,9 @@ function EditForm({ existingItem }) {
       <p className="m-compose-page-sub">Refine what you kept. Add context, or soften its edges.</p>
 
       <form onSubmit={handleSubmit}>
+        {missing && !formData.title.trim() && !formData.url && (
+          <p role="alert" className="m-form-hint">Keep a title or a link, so this memory can be found again.</p>
+        )}
         <div className="m-form-group">
           <label htmlFor="url" className="m-form-label">
             <i className="ph ph-link-simple" style={{ fontSize: 12 }} /> URL

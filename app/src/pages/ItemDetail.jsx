@@ -124,6 +124,8 @@ export default function ItemDetail() {
   const [collectionValue, setCollectionValue] = useState('')
   const [isEditingCollection, setIsEditingCollection] = useState(false)
   const [thumbFailed, setThumbFailed] = useState(false)
+  // Holds the id being let go, so the question never carries over to another memory.
+  const [confirmingId, setConfirmingId] = useState(null)
 
   useEffect(() => {
     if (!item) return
@@ -188,10 +190,8 @@ export default function ItemDetail() {
   }
 
   const handleDelete = () => {
-    if (confirm('Let go of this memory?')) {
-      deleteItem(item.id)
-      navigate('/moodboard')
-    }
+    deleteItem(item.id)
+    navigate('/moodboard')
   }
 
   return (
@@ -265,9 +265,21 @@ export default function ItemDetail() {
         <button className="m-btn m-btn-ghost" onClick={() => navigate(`/item/${encodeURIComponent(item.id)}/edit`)}>
           <i className="ph ph-pencil-simple" /> Edit
         </button>
-        <button className="m-btn m-btn-ghost m-detail-delete" onClick={handleDelete}>
-          <i className="ph ph-trash" /> Let it go
-        </button>
+        {confirmingId === item.id ? (
+          <div className="m-detail-confirm" role="group" aria-label="Let go of this memory?">
+            <span>Let go of this memory?</span>
+            <button type="button" autoFocus className="m-btn m-btn-secondary" onClick={() => setConfirmingId(null)}>
+              Keep it
+            </button>
+            <button type="button" className="m-btn m-btn-ghost m-detail-delete" onClick={handleDelete}>
+              Yes, let it go
+            </button>
+          </div>
+        ) : (
+          <button className="m-btn m-btn-ghost m-detail-delete" onClick={() => setConfirmingId(item.id)}>
+            <i className="ph ph-trash" /> Let it go
+          </button>
+        )}
       </div>
 
       {itemTags.length > 0 && (

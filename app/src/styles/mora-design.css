@@ -3025,3 +3025,4 @@ button.m-related-item { width: 100%; background: none; border-top: 0; border-lef
 /* One visible keyboard ring everywhere, including portals; !important beats the many per-field outline resets. */
 :focus-visible { outline: 2px solid var(--mora-indigo) !important; outline-offset: 2px; }
 .m-detail-figure-open:focus-visible { outline-offset: -4px; }
+.m-detail-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-family: var(--mora-font-serif); font-style: italic; color: var(--mora-ink-2); }
