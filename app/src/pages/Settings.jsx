@@ -130,8 +130,8 @@ export default function Settings() {
               gap: 12,
             }}>
               <div>
-                <span className="m-nudge-source">This backup holds</span>
-                <p className="m-nudge-title" style={{ marginTop: 4 }}>
+                <span className="m-eyebrow">This backup holds</span>
+                <p className="m-signal-text" style={{ marginTop: 4 }}>
                   {importPreview.items.length} {importPreview.items.length === 1 ? 'memory' : 'memories'}
                 </p>
               </div>
@@ -189,27 +189,27 @@ export default function Settings() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 400 }}>
             {behaviorSignals.topSources[0] && (
               <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-                <span className="m-nudge-source">You save most often from</span>
-                <p className="m-nudge-title" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.topSources[0].source}</p>
+                <span className="m-eyebrow">You save most often from</span>
+                <p className="m-signal-text" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.topSources[0].source}</p>
               </div>
             )}
             {behaviorSignals.topTags[0] && (
               <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-                <span className="m-nudge-source">You save a lot of</span>
-                <p className="m-nudge-title" style={{ marginTop: 4 }}>
+                <span className="m-eyebrow">You save a lot of</span>
+                <p className="m-signal-text" style={{ marginTop: 4 }}>
                   {behaviorSignals.topTags.slice(0, 3).map(t => t.tag).join(', ')}
                 </p>
               </div>
             )}
             {behaviorSignals.dominantType && (
               <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-                <span className="m-nudge-source">Mostly</span>
-                <p className="m-nudge-title" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.dominantType}</p>
+                <span className="m-eyebrow">Mostly</span>
+                <p className="m-signal-text" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.dominantType}</p>
               </div>
             )}
             <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-              <span className="m-nudge-source">This past week</span>
-              <p className="m-nudge-title" style={{ marginTop: 4 }}>{{ low: 'A few, or none', medium: 'A handful', high: 'A good many' }[behaviorSignals.saveFrequency]}</p>
+              <span className="m-eyebrow">This past week</span>
+              <p className="m-signal-text" style={{ marginTop: 4 }}>{{ low: 'A few, or none', medium: 'A handful', high: 'A good many' }[behaviorSignals.saveFrequency]}</p>
             </div>
           </div>
         </section>

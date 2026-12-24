@@ -30,7 +30,7 @@ export default function EarlierCopies({ onReturn }) {
       <p className="m-form-hint" style={{ marginBottom: 16 }}>Kept on this device.</p>
       {copies.map(({ at, payload }) => (
         <div key={at} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-          <span className="m-nudge-source">{formatDate(at)}</span>
+          <span className="m-eyebrow">{formatDate(at)}</span>
           {asking === at ? (
             <span>
               <button type="button" className="m-btn m-btn-primary" onClick={() => returnTo(payload)}>Yes, return to it</button>
