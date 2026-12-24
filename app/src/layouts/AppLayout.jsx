@@ -58,7 +58,7 @@ export default function AppLayout() {
           <Outlet context={{ query, setQuery, openCompose }} />
         </div>
       </main>
-      <BottomNav />
+      <BottomNav onCapture={openCompose} captureAck={captureAck} />
       {isComposeOpen ? (
         <JournalComposeModal
           items={items}
