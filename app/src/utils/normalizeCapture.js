@@ -234,7 +234,10 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
   const textBlob = [formData.title, formData.description, formData.source, formData.selectedText]
     .filter(Boolean).join(' ')
   const autoTags = extractTags(textBlob)
-  const tags = [...new Set([...manualTags, ...autoTags.filter(t => !manualTags.includes(t))])].slice(0, 8)
+  // Editing keeps exactly the tags in the field; only new captures get auto-tags
+  const tags = isEditing
+    ? (formData.tags === undefined ? existingItem.tags || [] : manualTags)
+    : [...new Set([...manualTags, ...autoTags])].slice(0, 8)
 
   return {
     id: isEditing ? existingItem.id : newId(),
