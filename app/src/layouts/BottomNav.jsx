@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 const navItems = [
   { to: '/moodboard',      icon: 'stack',           label: 'Library'     },
   { to: '/archive',        icon: 'archive',          label: 'Reflections' },
-  { to: '/constellations', icon: 'graph',            label: 'Patterns'    },
+  { to: '/constellations', icon: 'graph',            label: 'Constellations'},
   { to: '/timeline',       icon: 'calendar-blank',   label: 'Timeline'    },
 ]
 

@@ -44,7 +44,7 @@ export default function TopBar({ query, onQueryChange }) {
             </span>
           )}
           <h1 className="m-page-title">{meta.title}</h1>
-          {typeof count === 'number' ? <span className="m-count">{count} kept</span> : null}
+          {typeof count === 'number' ? <span className="m-count">{count ? `${count} kept` : 'Nothing kept yet.'}</span> : null}
         </div>
 
         {/* overflow menu — hidden on desktop, visible on mobile */}

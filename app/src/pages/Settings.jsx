@@ -26,7 +26,7 @@ export default function Settings() {
       const content = event.target?.result
       if (typeof content !== 'string') {
         setImportStatus('error')
-        setImportError('Could not read file.')
+        setImportError('That file could not be read.')
         return
       }
 
@@ -41,7 +41,7 @@ export default function Settings() {
     }
     reader.onerror = () => {
       setImportStatus('error')
-      setImportError('Could not read file.')
+      setImportError('That file could not be read.')
     }
     reader.readAsText(file)
 
@@ -70,15 +70,14 @@ export default function Settings() {
 
   return (
     <div className="m-compose-page">
-      <h1 className="m-compose-page-title" style={{ marginTop: 24 }}>Preferences</h1>
-      <p className="m-compose-page-sub">
-        Calibrate your digital sentiment engine.
+      <p className="m-compose-page-sub" style={{ marginTop: 24 }}>
+        Your memories stay on this device. Keep a copy of your own.
       </p>
 
       {/* Data Management Section */}
       <section style={{ marginBottom: 48 }}>
         <h2 style={{ fontFamily: 'var(--mora-font-serif)', fontSize: 20, color: 'var(--mora-ink)', marginBottom: 24, fontWeight: 400 }}>
-          Data Management
+          Data management
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 400 }}>
           <button
@@ -87,7 +86,7 @@ export default function Settings() {
             style={{ justifyContent: 'center', padding: '12px 16px' }}
           >
             <i className="ph ph-download-simple" />
-            Export Archive
+            Export Backup
           </button>
 
           <div style={{ position: 'relative' }}>
@@ -105,7 +104,7 @@ export default function Settings() {
               style={{ width: '100%', justifyContent: 'center', padding: '12px 16px', border: '1px solid var(--mora-rule-soft)' }}
             >
               <i className="ph ph-upload-simple" />
-              Import Archive
+              Import Backup
             </button>
           </div>
 
@@ -121,13 +120,13 @@ export default function Settings() {
               gap: 12,
             }}>
               <div>
-                <span className="m-nudge-source">Archive contains</span>
+                <span className="m-nudge-source">This backup holds</span>
                 <p className="m-nudge-title" style={{ marginTop: 4 }}>
-                  {importPreview.items.length} {importPreview.items.length === 1 ? 'item' : 'items'}
+                  {importPreview.items.length} {importPreview.items.length === 1 ? 'memory' : 'memories'}
                 </p>
               </div>
               <p className="m-form-hint" style={{ margin: 0, color: 'var(--mora-ink-muted)' }}>
-                This will replace your current archive. Mora starts a backup download first; keep your own export if you are on a phone.
+                This will replace what you have kept. Mora starts a backup download first; keep your own export if you are on a phone.
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
@@ -135,7 +134,7 @@ export default function Settings() {
                   className="m-btn m-btn-primary"
                   style={{ flex: 1, justifyContent: 'center', padding: '10px 12px', fontSize: 14 }}
                 >
-                  Replace archive
+                  Replace everything
                 </button>
                 <button
                   onClick={handleCancelImport}
@@ -151,7 +150,7 @@ export default function Settings() {
           {/* Success message */}
           {importStatus === 'success' && (
             <p className="m-form-hint" style={{ margin: 0, color: 'var(--mora-accent, #5a7a5a)' }}>
-              Archive restored.
+              Your backup is back in place.
             </p>
           )}
 
@@ -172,19 +171,19 @@ export default function Settings() {
       {behaviorSignals && items.length > 0 && (
         <section style={{ marginBottom: 48 }}>
           <h2 style={{ fontFamily: 'var(--mora-font-serif)', fontSize: 20, color: 'var(--mora-ink)', marginBottom: 8, fontWeight: 400 }}>
-            Memory Signals
+            Memory signals
           </h2>
           <p className="m-form-hint" style={{ marginBottom: 24 }}>Derived from your saves. No tracking.</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 400 }}>
             {behaviorSignals.topSources[0] && (
               <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-                <span className="m-nudge-source">Most Active Source</span>
+                <span className="m-nudge-source">You save most often from</span>
                 <p className="m-nudge-title" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.topSources[0].source}</p>
               </div>
             )}
             {behaviorSignals.topTags[0] && (
               <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-                <span className="m-nudge-source">You Save a Lot of</span>
+                <span className="m-nudge-source">You save a lot of</span>
                 <p className="m-nudge-title" style={{ marginTop: 4 }}>
                   {behaviorSignals.topTags.slice(0, 3).map(t => t.tag).join(', ')}
                 </p>
@@ -192,13 +191,13 @@ export default function Settings() {
             )}
             {behaviorSignals.dominantType && (
               <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-                <span className="m-nudge-source">Dominant Type</span>
+                <span className="m-nudge-source">Mostly</span>
                 <p className="m-nudge-title" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.dominantType}</p>
               </div>
             )}
             <div style={{ background: 'var(--mora-paper-deep)', padding: '16px 20px', borderRadius: 10, border: '1px solid var(--mora-rule-soft)' }}>
-              <span className="m-nudge-source">Save Frequency</span>
-              <p className="m-nudge-title" style={{ marginTop: 4, textTransform: 'capitalize' }}>{behaviorSignals.saveFrequency}</p>
+              <span className="m-nudge-source">This past week</span>
+              <p className="m-nudge-title" style={{ marginTop: 4 }}>{{ low: 'A few, or none', medium: 'A handful', high: 'A good many' }[behaviorSignals.saveFrequency]}</p>
             </div>
           </div>
         </section>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { relativeTime } from '../utils/relativeTime'
 import { logEvent } from '../utils/eventLogger'
 import { getRelatedItems } from '../utils/getRelatedItems'
 import { generateItemSummary } from '../utils/generateItemSummary'
@@ -32,19 +33,6 @@ function SourceChip({ source }) {
       {source}
     </span>
   )
-}
-
-function relativeTime(ts) {
-  if (!ts) return ''
-  const diff = Date.now() - ts
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(diff / 3600000)
-  if (hrs < 24) return `${hrs}h ago`
-  const days = Math.floor(diff / 86400000)
-  if (days === 1) return 'yesterday'
-  return `${days}d ago`
 }
 
 function platformLabel(source) {

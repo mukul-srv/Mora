@@ -59,7 +59,7 @@ export default function Moodboard() {
     if (recurringThemes?.length > 0) {
       return `You've returned to ${recurringThemes[0].theme} often.`
     }
-    return 'Three memories from the past, brought up by something you saved this week.'
+    return 'A few things you kept a while ago.'
   }, [resurfacingSignals])
 
   const filteredMemories = useMemo(() => {
@@ -152,17 +152,17 @@ export default function Moodboard() {
 
       {memories.length >= 5 && (
         <OnboardingHint hintKey="search">
-          Mora understands meaning. Try searching a mood, a theme, or a feeling — not just a word.
+          Search looks through titles, your words, sources and tags.
         </OnboardingHint>
       )}
 
       {memories.length === 0 ? (
         <div className="m-empty">
-          <p>Start with something worth remembering. A song, a quote, an article you want to return to.</p>
+          <p>Nothing here yet. When you save something — a song, a quote, a half-formed idea — it’ll find a home in this room.</p>
         </div>
       ) : filteredMemories.length === 0 ? (
         <div className="m-empty">
-          <p>Nothing matches. Try a different word, or clear the filter.</p>
+          <p>Nothing matches that. Try a softer search, or clear the filter.</p>
         </div>
       ) : (
         <div className="m-grid">

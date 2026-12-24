@@ -1,4 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
+import { useApp } from '../context/AppContext'
+import { pickSidebarQuote } from '../utils/pickSidebarQuote'
 
 const navItems = [
   { to: '/moodboard',      icon: 'stack',           label: 'Library'       },
@@ -12,6 +14,8 @@ const navItems = [
 
 export default function SideNav({ onCapture, captureAck = false }) {
   const location = useLocation()
+  const { items } = useApp()
+  const quote = pickSidebarQuote(items)
 
   return (
     <aside className="m-sidebar" aria-label="Primary navigation">
@@ -50,12 +54,12 @@ export default function SideNav({ onCapture, captureAck = false }) {
         })}
       </nav>
 
-      <div className="m-sidebar-foot">
-        <div className="m-sidebar-quote">
-          "A memory is a place you visit with footnotes."
+      {quote ? (
+        <div className="m-sidebar-foot">
+          <div className="m-sidebar-quote">“{quote.line}”</div>
+          <div className="m-sidebar-meta">from your own words</div>
         </div>
-        <div className="m-sidebar-meta">from your archive, page 17</div>
-      </div>
+      ) : null}
     </aside>
   )
 }

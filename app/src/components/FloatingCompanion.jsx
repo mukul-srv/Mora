@@ -138,7 +138,7 @@ function CompanionPanel({ onClose, resolveQuery, commitQuery, isReference }) {
             value={queryInput}
             onChange={handleQueryChange}
             className="m-companion-input"
-            placeholder="Ask your reflections..."
+            placeholder="Ask your reflections…"
           />
           {queryInput && (
             <button

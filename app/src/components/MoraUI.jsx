@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo } from 'react'
+import { relativeTime } from '../utils/relativeTime'
 import { enrichMemoryMetadata } from '../utils/enrichMemoryMetadata'
 import { enrichSemanticMetadata } from '../utils/enrichSemanticMetadata'
 import { buildMemoryNarrative } from '../utils/buildMemoryNarrative'
@@ -74,23 +75,6 @@ export function SourceChip({ source }) {
   )
 }
 
-export function formatRelativeTime(timestamp) {
-  if (!timestamp) return ''
-  const diff = Date.now() - timestamp
-  const minutes = Math.floor(diff / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(diff / 3600000)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(diff / 86400000)
-  if (days === 1) return 'yesterday'
-  if (days < 7) return `${days}d ago`
-  if (days < 30) return 'last week'
-  if (days < 90) return 'last month'
-  if (days < 365) return 'last season'
-  return 'earlier on'
-}
-
 function safeThumbnailUrl(thumbnail) {
   if (!thumbnail || typeof thumbnail !== 'string') return ''
   // Strip characters that would break CSS url() quoting
@@ -112,7 +96,7 @@ export function mapItemToMemory(item, flags = {}) {
     type,
     title: item.title || (type === 'note' ? body : 'Untitled'),
     body,
-    time: formatRelativeTime(item.createdAt),
+    time: relativeTime(item.createdAt),
     tags: Array.isArray(item.tags) ? item.tags : [],
     thumb: thumbnail ? `url("${thumbnail}") center / cover no-repeat` : thumbFallback(type),
     kept,

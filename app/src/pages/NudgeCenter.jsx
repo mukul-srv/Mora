@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { getContext } from '../utils/getContext'
 import { scoreItems } from '../utils/scoreItems'
 import { selectNudges } from '../utils/selectNudges'
-import { Eyebrow, Rule, SourceChip, formatRelativeTime, mapItemToMemory } from '../components/MoraUI'
+import { Eyebrow, Rule, SourceChip, mapItemToMemory } from '../components/MoraUI'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
 import { OnboardingHint } from '../components/OnboardingHint'
 
@@ -63,14 +63,14 @@ export default function NudgeCenter() {
       {featured ? (
         <p className="m-wall-blurb">{greetingLine()}</p>
       ) : items.length === 0 ? (
-        <p className="m-wall-empty">Add something to your archive and Mora will begin surfacing memories in its own time.</p>
+        <p className="m-wall-empty">Keep something, and Mora will bring it back in its own time.</p>
       ) : (
         <p className="m-wall-empty">Quiet day. Nothing to bring up — yet.</p>
       )}
 
       {items.length > 0 && (
         <OnboardingHint hintKey="journal">
-          You can write directly in Mora. Use the compose button to capture a thought before it fades.
+          You can write here too. Capture a thought keeps it before it fades.
         </OnboardingHint>
       )}
 
@@ -96,7 +96,7 @@ export default function NudgeCenter() {
                 {fd ? <p className="m-wall-card-body">{fd}</p> : null}
                 <div className="m-wall-card-foot">
                   <SourceChip source={featured.source} />
-                  <span className="m-wall-when">{featured.time || formatRelativeTime(featured.raw.createdAt)}</span>
+                  <span className="m-wall-when">{featured.time}</span>
                 </div>
               </article>
             )
@@ -127,7 +127,7 @@ export default function NudgeCenter() {
                     {md ? <p className="m-wall-secondary-body">{md}</p> : null}
                     <div className="m-wall-secondary-foot">
                       <SourceChip source={memory.source} />
-                      <span className="m-wall-when">{memory.time || formatRelativeTime(memory.raw.createdAt)}</span>
+                      <span className="m-wall-when">{memory.time}</span>
                     </div>
                   </article>
                 )

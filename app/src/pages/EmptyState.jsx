@@ -18,7 +18,7 @@ export default function EmptyState() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', textAlign: 'left' }}>
           {[
             'Start with a thought, article, or piece of music.',
-            'No organisation needed — Mora finds the patterns.',
+            'No organising needed — patterns show up as you keep more.',
             'What you save shapes what Mora brings back to you.',
           ].map(line => (
             <p key={line} style={{ margin: 0, fontFamily: 'var(--mora-font-sans)', fontSize: 13, color: 'var(--mora-ink-3)', lineHeight: 1.5, paddingLeft: 12, borderLeft: '2px solid var(--mora-rule-soft)' }}>

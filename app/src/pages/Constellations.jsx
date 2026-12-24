@@ -1,26 +1,10 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { relativeTime } from '../utils/relativeTime'
 import { groupItemsByTags } from '../utils/groupItems'
 import { buildDisplayMemory } from '../utils/buildDisplayMemory'
 import { enrichSemanticMetadata } from '../utils/enrichSemanticMetadata'
-
-function relativeTimeLabel(ts) {
-  if (!ts) return ''
-  const diff = Date.now() - ts
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(diff / 3600000)
-  if (hrs < 24) return `${hrs}h ago`
-  const days = Math.floor(diff / 86400000)
-  if (days === 1) return 'yesterday'
-  if (days < 7) return `${days}d ago`
-  if (days < 30) return 'last week'
-  if (days < 90) return 'last month'
-  if (days < 365) return 'last season'
-  return 'earlier on'
-}
 
 function constellationBlurb(tag, items) {
   const sourceCounts = items.reduce((acc, item) => {
@@ -87,7 +71,7 @@ export default function Constellations() {
   return (
     <div className="m-constellations">
       <p className="m-constellations-intro">
-        Patterns Mora has noticed in what you've saved. They form on their own - you don't have to tend them.
+        Patterns Mora has noticed in what you've saved. They form on their own — you don't have to tend them.
       </p>
 
       {groupEntries.length === 0 ? (
@@ -111,7 +95,7 @@ export default function Constellations() {
                   tabIndex={0}
                   onKeyDown={e => openWithKey(e, () => handleItemClick(item.id))}
                 >
-                  <span className="m-cl-time">{relativeTimeLabel(item.createdAt)}</span>
+                  <span className="m-cl-time">{relativeTime(item.createdAt)}</span>
                   <span className="m-cl-title">{buildDisplayMemory(item).displayTitle}</span>
                   <span className="m-cl-source">{item.source || 'web'}</span>
                 </li>
