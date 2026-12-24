@@ -32,6 +32,7 @@ function openIdb() {
       const run = (store, mode, act) => new Promise((done, fail) => {
         const tx = idb.transaction(store, mode)
         const req = act(tx.objectStore(store))
+        tx.commit?.() // lands even if the page closes right after
         tx.oncomplete = () => done(req.result)
         tx.onabort = tx.onerror = () => fail(tx.error)
       })
