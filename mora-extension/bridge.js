@@ -26,7 +26,10 @@ window.addEventListener("message", (event) => {
     chrome.storage.local.get({ mora_capture_queue: [] }, (result) => {
       const pending = result.mora_capture_queue
       if (pending.length > 0) {
-        window.postMessage({ source: "mora-extension", payload: pending }, window.location.origin)
+        // The app ignores payloads over 50 items
+        for (let i = 0; i < pending.length; i += 50) {
+          window.postMessage({ source: "mora-extension", payload: pending.slice(i, i + 50) }, window.location.origin)
+        }
         chrome.storage.local.set({ mora_capture_queue: [] })
       }
     })
