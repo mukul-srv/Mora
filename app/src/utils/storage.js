@@ -2,6 +2,8 @@
 // Remembers which keys failed to write (quota, private mode).
 const KEYS = ['mora_items', 'mora_sources', 'mora_selectedItemId', 'mora_flags', 'mora_events', 'mora_dismissed_hints']
 const KV = 'kv'
+const SNAPSHOTS = 'snapshots' // keyed by the time taken
+const KEPT_SNAPSHOTS = 5
 const STAMP = 'mora_opened_at'
 const cache = new Map()
 const failed = new Set()
@@ -12,7 +14,10 @@ function openIdb() {
   return new Promise((resolve, reject) => {
     const request = globalThis.indexedDB.open('mora', 1)
     let gaveUp = false
-    request.onupgradeneeded = () => request.result.createObjectStore(KV)
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(KV)
+      request.result.createObjectStore(SNAPSHOTS)
+    }
     request.onerror = () => reject(request.error)
     request.onblocked = () => { gaveUp = true; reject(new Error('blocked')) }
     request.onsuccess = () => {
@@ -29,6 +34,8 @@ function openIdb() {
       resolve({
         get: (store, key) => run(store, 'readonly', s => s.get(key)),
         put: (store, key, value) => run(store, 'readwrite', s => s.put(value, key)),
+        keys: store => run(store, 'readonly', s => s.getAllKeys()),
+        del: (store, key) => run(store, 'readwrite', s => s.delete(key)),
       })
     }
   })
@@ -118,6 +125,33 @@ export async function save(key, value) {
   else failed.add(key)
   listeners.forEach(notify => notify())
   return ok
+}
+
+// Keeps the newest few copies of a backup payload; `daily` skips a day that already has one.
+export async function takeSnapshot(payload, { daily = false, now = Date.now() } = {}) {
+  if (!db) return false
+  try {
+    const taken = await db.keys(SNAPSHOTS)
+    const today = new Date(now).toDateString()
+    if (daily && taken.some(at => new Date(at).toDateString() === today)) return false
+    await db.put(SNAPSHOTS, now, payload)
+    const all = (await db.keys(SNAPSHOTS)).sort((a, b) => b - a)
+    for (const at of all.slice(KEPT_SNAPSHOTS)) await db.del(SNAPSHOTS, at)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Newest first
+export async function listSnapshots() {
+  if (!db) return []
+  try {
+    const all = (await db.keys(SNAPSHOTS)).sort((a, b) => b - a)
+    return await Promise.all(all.map(async at => ({ at, payload: await db.get(SNAPSHOTS, at) })))
+  } catch {
+    return []
+  }
 }
 
 export const hasStorageError = () => failed.size > 0

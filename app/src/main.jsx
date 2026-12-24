@@ -6,9 +6,15 @@ import './styles/moodboard-migration.css'
 import './styles/itemdetail-migration.css'
 import './styles/timeline.css'
 import App from './App.jsx'
-import { openStore } from './utils/storage'
+import { openStore, load, takeSnapshot } from './utils/storage'
+import { currentBackup } from './utils/exportMoraData'
 
 openStore().then(() => {
+  // Built before the first render, so it holds exactly what was loaded
+  const items = load('mora_items', [])
+  if (items.length) {
+    takeSnapshot(currentBackup({ items, sources: load('mora_sources'), flags: load('mora_flags') }), { daily: true })
+  }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <App />

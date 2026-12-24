@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { openStore, load, save, hasStorageError } from '../storage'
+import { openStore, load, save, hasStorageError, takeSnapshot, listSnapshots } from '../storage'
 
 function stubLocal(initial = {}) {
   const data = new Map(Object.entries(initial).map(([k, v]) => [k, JSON.stringify(v)]))
@@ -14,6 +14,8 @@ function fakeBackend(initial = {}) {
     get: vi.fn(async (store, key) => data.get(`${store}/${key}`)),
     put: vi.fn(async (store, key, value) => { data.set(`${store}/${key}`, value) }),
   }
+  backend.keys = async store => [...data.keys()].filter(k => k.startsWith(`${store}/`)).map(k => Number(k.split('/')[1]))
+  backend.del = async (store, key) => { data.delete(`${store}/${key}`) }
   backend.open = async () => backend
   return backend
 }
@@ -80,5 +82,15 @@ describe('storage', () => {
     expect(idb.put.mock.calls.map(c => c[2])).toEqual([1, 2])
     expect(load('a')).toBe(2)
     await Promise.all(writes)
+  })
+
+  it('keeps the newest five copies, one per day at boot', async () => {
+    await openStore(fakeBackend())
+    const day = n => new Date(2026, 0, n, 12).getTime()
+    for (let n = 1; n <= 7; n++) await takeSnapshot(`p${n}`, { daily: true, now: day(n) })
+    expect(await takeSnapshot('again', { daily: true, now: day(7) + 1 })).toBe(false)
+    expect((await listSnapshots()).map(c => c.payload)).toEqual(['p7', 'p6', 'p5', 'p4', 'p3'])
+    expect(await takeSnapshot('before import', { now: day(7) + 2 })).toBe(true)
+    expect((await listSnapshots())[0].payload).toBe('before import')
   })
 })
