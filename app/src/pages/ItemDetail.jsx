@@ -276,7 +276,7 @@ export default function ItemDetail() {
             <i className="ph ph-arrow-up-right" /> Open original
           </button>
         )}
-        <button className="m-btn m-btn-ghost" onClick={() => navigate(`/add?id=${item.id}`)}>
+        <button className="m-btn m-btn-ghost" onClick={() => navigate(`/item/${encodeURIComponent(item.id)}/edit`)}>
           <i className="ph ph-pencil-simple" /> Edit
         </button>
         <button className="m-btn m-btn-ghost m-detail-delete" onClick={handleDelete}>

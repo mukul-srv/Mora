@@ -343,6 +343,14 @@ body {
   font-size: 13px;
 }
 
+.m-compose-modal-notice {
+  margin-top: 16px;
+  color: var(--mora-ink-2);
+  font-family: var(--mora-font-serif);
+  font-size: 14px;
+  font-style: italic;
+}
+
 .m-compose-modal-foot {
   margin-top: 24px;
   display: flex;

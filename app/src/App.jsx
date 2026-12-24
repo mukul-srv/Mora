@@ -12,6 +12,7 @@ import ItemDetail from './pages/ItemDetail'
 import AddItem from './pages/AddItem'
 import Settings from './pages/Settings'
 import EmptyState from './pages/EmptyState'
+import AddRedirect from './components/AddRedirect'
 import Timeline from './pages/Timeline'
 
 export default function App() {
@@ -30,7 +31,8 @@ export default function App() {
           <Route path="/nudge" element={<ErrorBoundary><NudgeCenter /></ErrorBoundary>} />
           <Route path="/item" element={<ErrorBoundary><ItemDetail /></ErrorBoundary>} />
           <Route path="/item/:id" element={<ErrorBoundary><ItemDetail /></ErrorBoundary>} />
-          <Route path="/add" element={<ErrorBoundary><AddItem /></ErrorBoundary>} />
+          <Route path="/item/:id/edit" element={<ErrorBoundary><AddItem /></ErrorBoundary>} />
+          <Route path="/add" element={<AddRedirect />} />
           <Route path="/settings" element={<ErrorBoundary><Settings /></ErrorBoundary>} />
           <Route path="/empty" element={<ErrorBoundary><EmptyState /></ErrorBoundary>} />
         </Route>

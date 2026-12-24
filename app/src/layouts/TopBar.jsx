@@ -11,7 +11,7 @@ const routeMeta = {
   '/sources':        { eyebrow: 'WHERE YOUR MEMORIES COME FROM',  title: 'Sources'              },
   '/settings':       { eyebrow: 'A QUIET PLACE',                  title: 'Settings'             },
   '/item':           { eyebrow: null,                             title: 'Reading'              },
-  '/add':            { eyebrow: 'A THOUGHT',                      title: 'Capture a thought'    },
+  '/item/edit':      { eyebrow: null,                             title: 'Editing'              },
 }
 
 const overflowItems = [
@@ -24,7 +24,10 @@ export default function TopBar({ query, onQueryChange }) {
   const { items } = useApp()
   const [overflowOpen, setOverflowOpen] = useState(false)
 
-  const meta = routeMeta[location.pathname.startsWith('/item/') ? '/item' : location.pathname] || { eyebrow: null, title: 'Mora' }
+  const routeKey = location.pathname.startsWith('/item/')
+    ? (location.pathname.endsWith('/edit') ? '/item/edit' : '/item')
+    : location.pathname
+  const meta = routeMeta[routeKey] || { eyebrow: null, title: 'Mora' }
   const count = location.pathname === '/moodboard' ? items.length : null
 
   function closeOverflow() { setOverflowOpen(false) }
