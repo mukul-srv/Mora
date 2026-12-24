@@ -1,44 +1,46 @@
-import { useState, useEffect } from 'react'
-import { useNavigate, Link, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { FILTER_KEYS, FILTER_LABELS } from '../data/items'
 import { captureItem } from '../utils/captureItem'
-import { deduplicateCapture } from '../utils/deduplicateCapture'
 import { logEvent } from '../utils/eventLogger'
 
 export default function AddItem() {
+  const { id } = useParams()
+  const { items } = useApp()
+  const item = items.find(i => i.id === id)
+
+  if (!item) {
+    return (
+      <div className="m-compose-page">
+        <div className="m-empty" style={{ minHeight: '50vh', justifyContent: 'center' }}>
+          <p style={{ color: 'var(--mora-ink-4)' }}>This memory feels out of reach right now.</p>
+          <Link to="/moodboard" className="m-btn m-btn-secondary">Back to library</Link>
+        </div>
+      </div>
+    )
+  }
+
+  return <EditForm key={item.id} existingItem={item} />
+}
+
+function EditForm({ existingItem }) {
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const { items, setItems, updateItem } = useApp()
+  const { updateItem } = useApp()
+  // Edit the words wherever this memory holds them; shared text lives in description
+  const wordsKey = existingItem.body || !existingItem.description ? 'body' : 'description'
+  const hasWords = Boolean(existingItem.body) || !existingItem.url
 
-  const itemId = searchParams.get('id')
-  const existingItem = itemId ? items.find(i => i.id === itemId) : null
-  const isEditing = !!existingItem
-
-  const [formData, setFormData] = useState({
-    title: '',
-    source: '',
-    filterKey: 'note',
-    imageUrl: '',
-    tags: '',
-    mood: '',
-    url: '',
-  })
-
-  useEffect(() => {
-    if (existingItem) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- load the edited item into the form
-      setFormData({
-        title: existingItem.title,
-        source: existingItem.source,
-        filterKey: existingItem.type,
-        imageUrl: existingItem.metadata?.thumbnail || existingItem.thumbnail || '',
-        tags: existingItem.tags ? existingItem.tags.join(', ') : '',
-        mood: existingItem.mood || '',
-        url: existingItem.url || '',
-      })
-    }
-  }, [existingItem])
+  const [formData, setFormData] = useState(() => ({
+    title: existingItem.title,
+    source: existingItem.source,
+    filterKey: existingItem.type,
+    imageUrl: existingItem.metadata?.thumbnail || existingItem.thumbnail || '',
+    tags: existingItem.tags ? existingItem.tags.join(', ') : '',
+    mood: existingItem.mood || '',
+    url: existingItem.url || '',
+    [wordsKey]: existingItem[wordsKey] || '',
+  }))
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -58,18 +60,8 @@ export default function AddItem() {
       type: formData.filterKey,
     }, existingItem)
 
-    if (isEditing) {
-      updateItem(existingItem.id, itemData)
-      logEvent(existingItem.id, 'edit')
-    } else {
-      setItems(prev => {
-        const { isDuplicate } = deduplicateCapture(prev, itemData)
-        if (isDuplicate) return prev
-
-        logEvent(itemData.id, 'save')
-        return [...prev, itemData]
-      })
-    }
+    updateItem(existingItem.id, itemData)
+    logEvent(existingItem.id, 'edit')
 
     navigate('/moodboard')
   }
@@ -80,15 +72,8 @@ export default function AddItem() {
         <i className="ph ph-arrow-left" /> Back to library
       </Link>
 
-      <h1 className="m-compose-page-title">
-        {isEditing ? 'Return to this memory' : 'Capture a thought'}
-      </h1>
-      <p className="m-compose-page-sub">
-        {isEditing
-          ? 'Refine what you kept. Add context, or soften its edges.'
-          : "What's worth remembering?"
-        }
-      </p>
+      <h1 className="m-compose-page-title">Return to this memory</h1>
+      <p className="m-compose-page-sub">Refine what you kept. Add context, or soften its edges.</p>
 
       <form onSubmit={handleSubmit}>
         <div className="m-form-group">
@@ -127,6 +112,20 @@ export default function AddItem() {
             <p className="m-form-hint">Will be derived from the URL if left empty.</p>
           )}
         </div>
+
+        {hasWords ? (
+            <div className="m-form-group">
+              <label htmlFor="words" className="m-form-label">Your words</label>
+              <textarea
+                id="words"
+                name={wordsKey}
+                value={formData[wordsKey]}
+                onChange={handleChange}
+                rows={8}
+                className="m-form-input"
+              />
+            </div>
+        ) : null}
 
         <div className="m-form-group">
           <label htmlFor="source" className="m-form-label">
@@ -225,7 +224,7 @@ export default function AddItem() {
         <div className="m-form-actions">
           <button type="submit" className="m-btn m-btn-primary">
             <i className="ph ph-bookmark-simple" />
-            {isEditing ? 'Update' : 'Keep'}
+            Update
           </button>
           <button
             type="button"

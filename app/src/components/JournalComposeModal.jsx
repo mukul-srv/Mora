@@ -1,55 +1,75 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { createJournalEntry } from '../utils/createJournalEntry'
+import { planCapture } from '../utils/planCapture'
 
-function parseTags(value) {
-  return value
-    .split(/[,\s]+/)
-    .map(tag => tag.trim().replace(/^#/, ''))
-    .filter(Boolean)
-}
+// The draft lives in the parent so closing or opening a duplicate never discards typed words.
+export default function JournalComposeModal({ items, draft, onDraftChange, onClose, onCancel, onSave, onOpenExisting }) {
+  const { text, tags } = draft
+  const [notice, setNotice] = useState(null)
+  const [opener] = useState(() => document.activeElement)
+  const dialogRef = useRef(null)
+  const textRef = useRef(null)
 
-export default function JournalComposeModal({ onClose, onSave }) {
-  const [text, setText] = useState('')
-  const [tags, setTags] = useState('')
+  useEffect(() => {
+    textRef.current?.focus()
+    return () => { if (opener?.isConnected) opener.focus() }
+  }, [opener])
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') return onClose()
+      if (event.key !== 'Tab') return
+
+      const focusable = [...dialogRef.current.querySelectorAll('button:not([disabled]), textarea, input')]
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const outside = !dialogRef.current.contains(document.activeElement)
+
+      if (event.shiftKey && (outside || document.activeElement === first)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (outside || document.activeElement === last)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  const canSave = useMemo(() => text.trim().length > 0, [text])
+  const canSave = text.trim().length > 0
+
+  const change = (patch) => {
+    setNotice(null)
+    onDraftChange({ ...draft, ...patch })
+  }
 
   const handleSave = () => {
-    const entry = createJournalEntry(text)
-    const extraTags = parseTags(tags)
-    const mergedTags = Array.from(new Set([...(entry.tags || []), ...extraTags]))
-
-    onSave({
-      ...entry,
-      tags: mergedTags,
-    })
+    try {
+      const { item, existing } = planCapture(text, tags, items)
+      if (existing) return setNotice({ existing })
+      if (!item || !onSave(item)) setNotice({ failed: true })
+    } catch {
+      setNotice({ failed: true })
+    }
   }
 
   return createPortal(
-    <div className="m-compose-modal-scrim" onClick={onClose}>
-      <div className="m-compose-modal" onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="mora-compose-title">
+    <div className="m-compose-modal-scrim" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+      <div ref={dialogRef} className="m-compose-modal" role="dialog" aria-modal="true" aria-labelledby="mora-compose-title">
         <header className="m-compose-modal-head">
-          <span className="m-eyebrow">A THOUGHT</span>
+          <span id="mora-compose-title" className="m-eyebrow">A THOUGHT</span>
           <button type="button" onClick={onClose} className="m-compose-modal-close" aria-label="Close capture">
             <i className="ph ph-x" />
           </button>
         </header>
 
         <textarea
-          id="mora-compose-title"
-          autoFocus
+          ref={textRef}
+          aria-label="A thought, or a link to keep"
           value={text}
-          onChange={event => setText(event.target.value)}
+          onChange={event => change({ text: event.target.value })}
           placeholder="What's worth remembering?"
           rows={6}
           className="m-compose-modal-textarea"
@@ -59,16 +79,26 @@ export default function JournalComposeModal({ onClose, onSave }) {
           <i className="ph ph-hash" />
           <input
             value={tags}
-            onChange={event => setTags(event.target.value)}
+            onChange={event => change({ tags: event.target.value })}
             placeholder="add tags…"
             aria-label="Add tags"
           />
         </div>
 
+        {notice?.existing ? (
+          <p role="status" className="m-compose-modal-notice">
+            Already kept.{' '}
+            <button type="button" className="m-btn m-btn-ghost" onClick={() => onOpenExisting(notice.existing.id)}>Open it</button>
+          </p>
+        ) : null}
+        {notice?.failed ? (
+          <p role="alert" className="m-compose-modal-notice">Something didn’t land. Your words are still here.</p>
+        ) : null}
+
         <footer className="m-compose-modal-foot">
           <span className="m-compose-modal-meta">Kept locally. Never sent.</span>
           <div className="m-compose-modal-actions">
-            <button type="button" className="m-btn m-btn-ghost" onClick={onClose}>Cancel</button>
+            <button type="button" className="m-btn m-btn-ghost" onClick={onCancel}>Cancel</button>
             <button type="button" className="m-btn m-btn-primary" onClick={handleSave} disabled={!canSave}>
               <i className="ph-fill ph-bookmark-simple" />
               Keep

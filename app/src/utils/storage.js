@@ -10,6 +10,7 @@ export function save(key, value) {
     failed.add(key) // data survives in memory for the session
   }
   listeners.forEach(notify => notify())
+  return !failed.has(key)
 }
 
 export const hasStorageError = () => failed.size > 0

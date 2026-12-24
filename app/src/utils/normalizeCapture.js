@@ -234,7 +234,10 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
   const textBlob = [formData.title, formData.description, formData.source, formData.selectedText]
     .filter(Boolean).join(' ')
   const autoTags = extractTags(textBlob)
-  const tags = [...new Set([...manualTags, ...autoTags.filter(t => !manualTags.includes(t))])].slice(0, 8)
+  // Editing keeps exactly the tags in the field; only new captures get auto-tags
+  const tags = isEditing
+    ? (formData.tags === undefined ? existingItem.tags || [] : manualTags)
+    : [...new Set([...manualTags, ...autoTags])].slice(0, 8)
 
   return {
     id: isEditing ? existingItem.id : newId(),
@@ -243,10 +246,10 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
     source: source || 'web',
     type,
     thumbnail: (!clearThumbnail && [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.thumbnail].find(isValidThumbnailUrl)) || "",
-    description: formData.description || existingItem?.description || "",
+    description: (isEditing ? formData.description ?? existingItem.description : formData.description) || "",
     tags,
     mood: formData.mood?.trim() || null,
-    body: formData.body || (isEditing ? existingItem.body : '') || '',
+    body: (isEditing ? formData.body ?? existingItem.body : formData.body) || '',
     createdAt: isEditing ? existingItem.createdAt : now,
     updatedAt: isEditing ? now : null,
     externalId: formData.externalId ?? null,
@@ -257,7 +260,7 @@ export function normalizeItem(formData, existingItem = null, seenTitles = new Se
     metadata: {
       ...(existingItem?.metadata || {}),
       thumbnail: (!clearThumbnail && [formData.thumbnail, formData.imageUrl, formData.metadata?.thumbnail, existingItem?.metadata?.thumbnail].find(isValidThumbnailUrl)) || null,
-      description: formData.description || existingItem?.metadata?.description || "",
+      description: (isEditing ? formData.description ?? existingItem.metadata?.description : formData.description) || "",
       source: source || existingItem?.metadata?.source || "",
       type: type || existingItem?.metadata?.type || "",
       platform: inferPlatform(formData.url) || existingItem?.metadata?.platform || null,

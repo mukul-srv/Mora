@@ -23,6 +23,13 @@ describe('capture ids', () => {
 describe('normalizeItem editing', () => {
   const existing = normalizeItem({ title: 'a', type: 'note', imageUrl: 'https://x.test/a.jpg' })
 
+  it('keeps tags as typed, without auto tags or a cap', () => {
+    const typed = 'one, two, three, four, five, six, seven, eight, nine'
+    expect(normalizeItem({ title: 'gardening journal', tags: typed }, existing).tags).toEqual(typed.split(', '))
+    expect(normalizeItem({ title: 'gardening journal', tags: '' }, existing).tags).toEqual([])
+    expect(normalizeItem({ title: 'gardening journal' }).tags).toEqual(['gardening', 'journal'])
+  })
+
   it('honours a changed type', () => {
     expect(normalizeItem({ title: 'a', type: 'video' }, existing).type).toBe('video')
   })

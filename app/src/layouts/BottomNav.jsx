@@ -5,10 +5,10 @@ const navItems = [
   { to: '/archive',        icon: 'archive',          label: 'Reflections' },
   { to: '/constellations', icon: 'graph',            label: 'Patterns'    },
   { to: '/timeline',       icon: 'calendar-blank',   label: 'Timeline'    },
-  { to: '/settings',       icon: 'gear-six',         label: 'Settings'    },
 ]
 
-export default function BottomNav() {
+// Settings stays reachable from the top bar menu; its slot is the capture action.
+export default function BottomNav({ onCapture, captureAck = false }) {
   const location = useLocation()
 
   return (
@@ -27,6 +27,10 @@ export default function BottomNav() {
           </Link>
         )
       })}
+      <button type="button" className="m-bottomnav-item m-bottomnav-mora" onClick={onCapture} aria-label="Capture a thought">
+        <i className="ph ph-bookmark-simple" />
+        <span>{captureAck ? 'Kept.' : 'Capture'}</span>
+      </button>
     </nav>
   )
 }

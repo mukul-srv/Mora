@@ -64,6 +64,8 @@ export function AppProvider({ children }) {
         } catch { /* unreadable storage: compare against nothing */ }
         const { isDuplicate } = deduplicateCapture(existing, moraItem)
         if (isDuplicate) return { status: 'duplicate' }
+        // Write before reporting saved: the share queue drops the entry on 'saved'
+        if (!save('mora_items', [...existing, moraItem])) return { status: 'failed' }
         setItems(prev => {
           const { isDuplicate: stillDupe } = deduplicateCapture(prev, moraItem)
           return stillDupe ? prev : [...prev, moraItem]

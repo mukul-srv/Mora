@@ -31,7 +31,7 @@ export function captureItem(input = {}, existingItem = null, seenTitles = new Se
   return validateItem(normalizeItem(
     {
       ...rest,
-      origin: rest.origin || captureMode || 'manual',
+      origin: rest.origin || captureMode || existingItem?.metadata?.origin || 'manual',
       raw: input.raw ?? input,
     },
     existingItem,

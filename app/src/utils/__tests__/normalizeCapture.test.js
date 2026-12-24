@@ -334,3 +334,18 @@ describe('captureItem — url-less items', () => {
     expect(item.url).toBe('https://example.com/')
   })
 })
+
+describe('editing an existing item', () => {
+  const kept = { id: 'a', title: 'A', source: 'mora', type: 'journal', body: 'old', description: 'd', metadata: { origin: 'extension' } }
+
+  it('keeps the original origin and any words the form did not touch', () => {
+    const edited = captureItem({ title: 'B' }, kept)
+    expect(edited.metadata.origin).toBe('extension')
+    expect(edited).toMatchObject({ body: 'old', description: 'd' })
+  })
+
+  it('stores rewritten and emptied words', () => {
+    expect(captureItem({ title: 'B', body: 'new' }, kept).body).toBe('new')
+    expect(captureItem({ title: 'B', body: '' }, kept).body).toBe('')
+  })
+})

@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import SideNav from './SideNav'
 import TopBar from './TopBar'
@@ -6,9 +6,15 @@ import BottomNav from './BottomNav'
 import JournalComposeModal from '../components/JournalComposeModal'
 import FloatingCompanion from '../components/FloatingCompanion'
 import { useApp } from '../context/AppContext'
+import { logEvent } from '../utils/eventLogger'
+import { save } from '../utils/storage'
+
+const EMPTY_DRAFT = { text: '', tags: '' }
 
 export default function AppLayout() {
-  const { setItems, storageError } = useApp()
+  const { items, setItems, storageError } = useApp()
+  const navigate = useNavigate()
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [query, setQuery] = useState('')
   const [isComposeOpen, setIsComposeOpen] = useState(false)
   const [captureAck, setCaptureAck] = useState(false)
@@ -16,11 +22,27 @@ export default function AppLayout() {
   const openCompose = () => setIsComposeOpen(true)
   const closeCompose = () => setIsComposeOpen(false)
 
+  const cancelCompose = () => {
+    setDraft(EMPTY_DRAFT)
+    closeCompose()
+  }
+
+  const openExisting = (id) => {
+    closeCompose()
+    navigate(`/item/${encodeURIComponent(id)}`)
+  }
+
   const handleComposeSave = (entry) => {
+    // Write first: if the device refuses, the modal stays open with the words in it.
+    if (!save('mora_items', [entry, ...items])) return false
+
     setItems(prev => [entry, ...prev])
+    logEvent(entry.id, 'save')
+    setDraft(EMPTY_DRAFT)
     setIsComposeOpen(false)
     setCaptureAck(true)
     window.setTimeout(() => setCaptureAck(false), 1500)
+    return true
   }
 
   return (
@@ -35,8 +57,19 @@ export default function AppLayout() {
           <Outlet context={{ query, setQuery, openCompose }} />
         </div>
       </main>
-      <BottomNav />
-      {isComposeOpen ? <JournalComposeModal onClose={closeCompose} onSave={handleComposeSave} /> : null}
+      <span role="status" className="m-visually-hidden">{captureAck ? 'Kept.' : ''}</span>
+      <BottomNav onCapture={openCompose} captureAck={captureAck} />
+      {isComposeOpen ? (
+        <JournalComposeModal
+          items={items}
+          draft={draft}
+          onDraftChange={setDraft}
+          onClose={closeCompose}
+          onCancel={cancelCompose}
+          onSave={handleComposeSave}
+          onOpenExisting={openExisting}
+        />
+      ) : null}
       <FloatingCompanion />
     </div>
   )
