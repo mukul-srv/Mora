@@ -5,7 +5,7 @@ const KV = 'kv'
 const SNAPSHOTS = 'snapshots' // keyed by the time taken
 const KEPT_SNAPSHOTS = 5
 const MOVED = 'mora_moved' // localStorage mark: the archive now lives in IndexedDB
-const SHARED = ['mora_items', 'mora_sources', 'mora_flags'] // kept in step between open tabs
+const SHARED = ['mora_items', 'mora_flags', 'mora_events', 'mora_dismissed_hints'] // kept in step between open tabs
 const cache = new Map()
 const failed = new Set()
 const listeners = new Set()
@@ -153,6 +153,8 @@ export async function save(key, value) {
       cache.set(key, value) // data survives in memory for the session
       await db.put(KV, key, value)
       if (SHARED.includes(key)) channel?.postMessage({ key, value })
+    } else if (hasMoved()) {
+      ok = false // another tab moved the archive after this one fell back; the old copy is never read again
     } else {
       writeLocal(key, value)
     }

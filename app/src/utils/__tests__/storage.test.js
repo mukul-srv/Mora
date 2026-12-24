@@ -61,6 +61,14 @@ describe('storage', () => {
     expect(local.get('mora_items_unreadable')).toBe('[{broken')
   })
 
+  it('reports a failed write when another tab has moved the archive meanwhile', async () => {
+    const local = stubLocal({ mora_items: [1] })
+    await openStore({ open: async () => { throw new Error('no') } })
+    local.set('mora_moved', '1')
+    expect(await save('mora_items', [1, 2])).toBe(false)
+    expect(local.get('mora_items')).toBe('[1]')
+  })
+
   it('takes in what another tab stored, without writing it back', async () => {
     const idb = fakeBackend()
     await openStore(idb)
