@@ -11,6 +11,8 @@ function showNativeNotification(status, title) {
       nb.showNotification('Saved to Mora', title || 'Item captured')
     } else if (status === 'duplicate') {
       nb.showNotification('Already in Mora', title || 'Already saved')
+    } else if (status === 'unsupported') {
+      nb.showNotification('Mora', 'Mora keeps links and text for now.')
     } else {
       nb.showNotification('Mora capture failed', 'Open Mora to review')
     }
@@ -26,7 +28,12 @@ function scheduleMinimize() {
 
 export function receiveSharePayload(payload = {}) {
   try {
-    return handleShareIntent(payload)
+    const result = handleShareIntent(payload)
+    if (result.status === 'unsupported') {
+      showNativeNotification('unsupported')
+      scheduleMinimize()
+    }
+    return result
   } catch {
     showNativeNotification('failed', null)
     return { status: 'error', reason: 'bridge_receive_failed' }

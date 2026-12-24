@@ -97,10 +97,13 @@ function drain() {
  * Safe to call before app is ready — captures are queued and replayed on init.
  */
 export function handleShareIntent(payload = {}) {
-  if (!payload || (!payload.url && !payload.text)) {
-    return { status: 'ignored', reason: 'empty_payload' }
+  const { mediaType, ...rest } = payload ?? {}
+  // With media attached, only a web link or text is worth keeping
+  if (mediaType && !/^https?:/i.test(rest.url ?? '')) delete rest.url
+  if (!rest.url && !rest.text) {
+    return mediaType ? { status: 'unsupported' } : { status: 'ignored', reason: 'empty_payload' }
   }
-  const result = enqueue(payload)
+  const result = enqueue(rest)
   if (result.status === 'queued' && ready) drain()
   return result
 }

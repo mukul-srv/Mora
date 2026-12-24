@@ -6,7 +6,6 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -14,7 +13,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
-import java.util.ArrayList;
 
 public class MainActivity extends BridgeActivity {
 
@@ -102,40 +100,23 @@ public class MainActivity extends BridgeActivity {
         try {
             JSONObject payload = new JSONObject();
 
-            if (Intent.ACTION_SEND.equals(action)) {
-                if (type.startsWith("text/")) {
-                    String text    = intent.getStringExtra(Intent.EXTRA_TEXT);
-                    String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-                    if (text != null) {
-                        String extractedUrl = extractFirstUrl(text);
-                        if (extractedUrl != null) {
-                            payload.put("url", extractedUrl);
-                            // Keep any description text that surrounded the URL
-                            String caption = text.replace(extractedUrl, "").trim();
-                            if (!caption.isEmpty()) payload.put("text", caption);
-                        } else {
-                            payload.put("text", text);
-                        }
+            if (Intent.ACTION_SEND.equals(action) || Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+                String text    = intent.getStringExtra(Intent.EXTRA_TEXT);
+                String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                if (text != null) {
+                    String extractedUrl = extractFirstUrl(text);
+                    if (extractedUrl != null) {
+                        payload.put("url", extractedUrl);
+                        // Keep any description text that surrounded the URL
+                        String caption = text.replace(extractedUrl, "").trim();
+                        if (!caption.isEmpty()) payload.put("text", caption);
+                    } else {
+                        payload.put("text", text);
                     }
-                    if (subject != null) payload.put("title", subject);
-                } else if (type.startsWith("image/") || type.startsWith("video/")) {
-                    Uri    stream  = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                    String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-                    String text    = intent.getStringExtra(Intent.EXTRA_TEXT);
-                    if (stream  != null) payload.put("url",   stream.toString());
-                    if (subject != null) payload.put("title", subject);
-                    if (text    != null) payload.put("text",  text);
-                    payload.put("mediaType", type);
                 }
-
-            } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
-                if (type.startsWith("image/") || type.startsWith("video/")) {
-                    ArrayList<Uri> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
-                    String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-                    if (streams != null && !streams.isEmpty()) {
-                        payload.put("url", streams.get(0).toString());
-                    }
-                    if (subject != null) payload.put("title", subject);
+                if (subject != null) payload.put("title", subject);
+                // Media and files cannot be stored yet: flag them so the bridge can say so
+                if (!type.startsWith("text/") || intent.hasExtra(Intent.EXTRA_STREAM)) {
                     payload.put("mediaType", type);
                 }
             }

@@ -36,6 +36,17 @@ describe('shareIntentService', () => {
     expect(getPendingCount()).toBe(0)
   })
 
+  it('rejects media alone but keeps the link or text beside it', () => {
+    const onItem = vi.fn()
+    initShareService(onItem)
+    expect(handleShareIntent({ url: 'content://img/1', title: 'IMG', mediaType: 'image/png' }))
+      .toEqual({ status: 'unsupported' })
+    expect(onItem).not.toHaveBeenCalled()
+    handleShareIntent({ url: 'https://example.com/a', mediaType: 'image/png' })
+    handleShareIntent({ text: 'a note', mediaType: 'video/mp4' })
+    expect(onItem.mock.calls.map(([i]) => i.url)).toEqual(['https://example.com/a', null])
+  })
+
   it('removes the old seen set', () => {
     data.set('__mora_share_seen__', '[]')
     initShareService(() => {})
