@@ -8,14 +8,14 @@ const routeMeta = {
   '/nudge':          { eyebrow: "TODAY'S WALL",                   title: 'A little from before' },
   '/archive':        { eyebrow: 'REFLECTIONS',                    title: 'A look back'          },
   '/timeline':       { eyebrow: 'YOUR TIMELINE',                  title: 'Month by month'       },
-  '/sources':        { eyebrow: 'WHERE YOUR MEMORIES COME FROM',  title: 'Sources'              },
+  '/sources':        { eyebrow: 'WHERE YOUR MEMORIES COME FROM',  title: 'Ways in'              },
   '/settings':       { eyebrow: 'A QUIET PLACE',                  title: 'Settings'             },
   '/item':           { eyebrow: null,                             title: 'Reading'              },
   '/item/edit':      { eyebrow: null,                             title: 'Editing'              },
 }
 
 const overflowItems = [
-  { to: '/sources',  icon: 'link-simple', label: 'Sources'  },
+  { to: '/sources',  icon: 'link-simple', label: 'Ways in'  },
   { to: '/settings', icon: 'gear-six',    label: 'Settings' },
 ]
 

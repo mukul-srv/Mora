@@ -36,7 +36,7 @@ export default function Landing() {
               className="m-btn m-btn-primary"
               style={{ padding: '16px 24px', fontSize: 15 }}
             >
-              Connect sources
+              See the ways in
               <i className="ph ph-arrow-right" style={{ marginLeft: 4 }} />
             </Link>
             <Link

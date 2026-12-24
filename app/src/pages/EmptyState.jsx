@@ -47,7 +47,7 @@ export default function EmptyState() {
             className="m-btn m-btn-ghost"
             style={{ flex: 1, justifyContent: 'center', padding: '14px 20px', fontSize: 14, border: '1px solid var(--mora-rule-soft)' }}
           >
-            <i className="ph ph-plugs" /> Connect sources
+            <i className="ph ph-link-simple" /> Ways in
           </Link>
         </div>
 

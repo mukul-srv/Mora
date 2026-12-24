@@ -7,13 +7,13 @@ import { dedupeIds } from '../utils/migrateItem'
 
 export default function Settings() {
   const fileInputRef = useRef(null)
-  const { items, sources, flags, setItems, setSources, setFlags, setSelectedItemId, behaviorSignals } = useApp()
+  const { items, flags, setItems, setFlags, setSelectedItemId, behaviorSignals } = useApp()
 
   const [importStatus, setImportStatus] = useState(null)
   const [importPreview, setImportPreview] = useState(null)
   const [importError, setImportError] = useState(null)
 
-  const handleExport = () => downloadBackup({ items, sources, flags })
+  const handleExport = () => downloadBackup({ items, flags })
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0]
@@ -52,11 +52,10 @@ export default function Settings() {
 
   const handleConfirmImport = () => {
     if (!importPreview) return
-    downloadBackup({ items, sources, flags }, 'mora_backup_before_import.json')
+    downloadBackup({ items, flags }, 'mora_backup_before_import.json')
     if (importPreview.events) save('mora_events', importPreview.events)
     if (importPreview.dismissedHints) save('mora_dismissed_hints', importPreview.dismissedHints)
     setItems(dedupeIds(importPreview.items))
-    setSources(importPreview.sources)
     setFlags(importPreview.flags)
     setSelectedItemId(null)
     setImportPreview(null)
@@ -124,8 +123,7 @@ export default function Settings() {
               <div>
                 <span className="m-nudge-source">Archive contains</span>
                 <p className="m-nudge-title" style={{ marginTop: 4 }}>
-                  {importPreview.items.length} {importPreview.items.length === 1 ? 'item' : 'items'}
-                  {importPreview.sources.length > 0 && `, ${importPreview.sources.length} sources`}
+                  {importPreview.items.length} {importPreview.items.length === 1 ? 'item' : 'items'}
                 </p>
               </div>
               <p className="m-form-hint" style={{ margin: 0, color: 'var(--mora-ink-muted)' }}>
@@ -166,7 +164,7 @@ export default function Settings() {
         </div>
 
         <p className="m-form-hint" style={{ marginTop: 16 }}>
-          Export your items, sources, and notes as a JSON file. Import to restore from backup.
+          Export your memories and notes as a JSON file. Import to restore from backup.
         </p>
       </section>
 
