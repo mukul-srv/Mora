@@ -1,4 +1,5 @@
 import { captureItem } from './captureItem'
+import { save } from './storage'
 import { deduplicateCapture, normalizeUrl } from './deduplicateCapture'
 
 const MAX_BRIDGE_PAYLOAD = 50
@@ -14,6 +15,7 @@ export function initBridge(setItems) {
     if (!payload.every(p => p !== null && typeof p === 'object')) return
 
     const batchOutcomes = []
+    let kept = null
 
     setItems(current => {
       let next = [...current]
@@ -52,11 +54,15 @@ export function initBridge(setItems) {
           batchOutcomes.push('invalid')
         }
       }
-      return changed ? next : current
+      kept = changed ? next : current
+      return kept
     })
 
-    setTimeout(() => {
+    setTimeout(async () => {
       if (batchOutcomes.length === 0) return
+      // The extension keeps its copy until this says the captures are stored
+      if (!await save('mora_items', kept)) return
+      window.postMessage({ source: 'mora-app', type: 'CAPTURES_KEPT', ids: payload.map(p => p.id) }, window.location.origin)
       const allInvalid = batchOutcomes.every(o => o === 'invalid')
       const status = allInvalid ? 'nothing_valid'
         : batchOutcomes.includes('duplicate') ? 'duplicate'

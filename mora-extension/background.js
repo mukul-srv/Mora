@@ -10,6 +10,15 @@ function queueCapture(payload) {
   writes = writes.then(() => new Promise((done) => writeCapture(payload, done)));
 }
 
+function forgetCaptures({ ids = [], url }) {
+  writes = writes.then(async () => {
+    const { mora_capture_queue: queue } = await chrome.storage.local.get({ mora_capture_queue: [] });
+    await chrome.storage.local.set({
+      mora_capture_queue: queue.filter((item) => !ids.includes(item.id) && !(url && item.url === url)),
+    });
+  }).catch(() => {});
+}
+
 function writeCapture(payload, done) {
   const { url, title, description, thumbnail, source, type, selectedText, metadata } = payload;
 
@@ -59,6 +68,7 @@ function captureTab(tabId) {
 
 chrome.runtime.onMessage.addListener((message) => {
   if (message.type === "PAGE_DATA") queueCapture(message.payload);
+  if (message.type === "FORGET") forgetCaptures(message);
 });
 
 chrome.runtime.onInstalled.addListener(() => {

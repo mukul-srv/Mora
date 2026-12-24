@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { initBridge } from '../moraBridge'
+import { save } from '../storage'
+
+vi.mock('../storage', () => ({ save: vi.fn(async () => true) }))
 
 const INSTAGRAM_CDN = 'https://scontent.cdninstagram.com/img.jpg'
 
@@ -133,5 +136,31 @@ describe('moraBridge — Instagram first-save thumbnail persistence', () => {
     sendExtensionMessage([makeInstagramRaw({ url: 'https://www.instagram.com/p/abc123/', thumbnail: '' })])
     sendExtensionMessage([makeInstagramRaw({ url: 'https://www.instagram.com/p/xyz789/', thumbnail: INSTAGRAM_CDN })])
     expect(state).toHaveLength(2)
+  })
+})
+
+describe('moraBridge — telling the extension what is stored', () => {
+  const send = async raw => {
+    const post = vi.spyOn(window, 'postMessage').mockImplementation(() => {})
+    let state = []
+    const cleanup = initBridge(updater => { state = updater(state) })
+    sendExtensionMessage([raw])
+    await new Promise(done => setTimeout(done, 10))
+    cleanup()
+    const told = post.mock.calls.map(([data]) => data).filter(data => data.type === 'CAPTURES_KEPT')
+    post.mockRestore()
+    return { state, told }
+  }
+
+  it('names the captures once they are stored', async () => {
+    const raw = makeInstagramRaw()
+    const { state, told } = await send(raw)
+    expect(save).toHaveBeenLastCalledWith('mora_items', state)
+    expect(told).toContainEqual({ source: 'mora-app', type: 'CAPTURES_KEPT', ids: [raw.id] })
+  })
+
+  it('says nothing when they could not be stored', async () => {
+    save.mockResolvedValueOnce(false)
+    expect((await send(makeInstagramRaw())).told).toEqual([])
   })
 })
