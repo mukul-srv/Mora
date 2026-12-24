@@ -139,6 +139,7 @@ function extractInstagramMeta(html, url) {
   }
 }
 
+// Web builds get CORS failures here and keep the placeholder title; no broad host permissions by design.
 /**
  * Fetch OG metadata for a URL, return a partial item update or null.
  * Never throws. Returns null on any failure or when nothing useful found.
@@ -158,9 +159,8 @@ export async function enrichCapturedItem(url, existingItem = {}) {
     let response
     try {
       response = await fetch(url, { signal: controller.signal })
-    } catch (fetchErr) {
+    } catch {
       clearTimeout(timer)
-      console.warn('[enrich] fetch error:', fetchErr?.message ?? fetchErr)
       return null
     }
     clearTimeout(timer)
