@@ -1,5 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
+import { matchesSearch } from '../utils/scoreSearchMatch'
 import { useMemo } from 'react'
+import { relativeTime } from '../utils/relativeTime'
 import { enrichMemoryMetadata } from '../utils/enrichMemoryMetadata'
 import { enrichSemanticMetadata } from '../utils/enrichSemanticMetadata'
 import { buildMemoryNarrative } from '../utils/buildMemoryNarrative'
@@ -63,32 +65,14 @@ export function Pill({ active, children, onClick, className = '', type = 'button
   )
 }
 
-export function SourceChip({ source }) {
+export function SourceChip({ source, onSelect }) {
   const normalized = String(source || 'web').trim()
   const color = SOURCE_COLOR[normalized.toLowerCase()] || 'ink'
-  return (
-    <span className={`m-source m-source-${color}`}>
-      <span className="m-source-dot" />
-      {normalized}
-    </span>
-  )
-}
-
-export function formatRelativeTime(timestamp) {
-  if (!timestamp) return ''
-  const diff = Date.now() - timestamp
-  const minutes = Math.floor(diff / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(diff / 3600000)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(diff / 86400000)
-  if (days === 1) return 'yesterday'
-  if (days < 7) return `${days}d ago`
-  if (days < 30) return 'last week'
-  if (days < 90) return 'last month'
-  if (days < 365) return 'last season'
-  return 'earlier on'
+  const className = `m-source m-source-${color}`
+  const inner = <><span className="m-source-dot" />{normalized}</>
+  return onSelect
+    ? <button type="button" className={`${className} m-source-btn`} onClick={onSelect} aria-label={`Show only ${normalized}`}>{inner}</button>
+    : <span className={className}>{inner}</span>
 }
 
 function safeThumbnailUrl(thumbnail) {
@@ -112,7 +96,7 @@ export function mapItemToMemory(item, flags = {}) {
     type,
     title: item.title || (type === 'note' ? body : 'Untitled'),
     body,
-    time: formatRelativeTime(item.createdAt),
+    time: relativeTime(item.createdAt),
     tags: Array.isArray(item.tags) ? item.tags : [],
     thumb: thumbnail ? `url("${thumbnail}") center / cover no-repeat` : thumbFallback(type),
     kept,
@@ -156,17 +140,16 @@ export function matchesLibraryFilter(memory, filter) {
 }
 
 export function searchMemories(memories, query) {
-  const trimmed = query.trim().toLowerCase()
-  if (!trimmed) return memories
-  return memories.filter(memory =>
-    memory.title.toLowerCase().includes(trimmed) ||
-    memory.body.toLowerCase().includes(trimmed) ||
-    memory.source.toLowerCase().includes(trimmed) ||
-    memory.tags.join(' ').toLowerCase().includes(trimmed)
-  )
+  if (!query.trim()) return memories
+  return memories.filter(memory => matchesSearch(query, memory.raw))
 }
 
-export function MemoryCard({ memory, onOpen }) {
+export function searchItems(items, query) {
+  if (!query.trim()) return items
+  return items.filter(item => matchesSearch(query, item))
+}
+
+export function MemoryCard({ memory, onOpen, onSource }) {
   const isImage = memory.type === 'image' || memory.type === 'video'
   const isNote = memory.type === 'note'
   const isSong = memory.type === 'song'
@@ -177,18 +160,7 @@ export function MemoryCard({ memory, onOpen }) {
   const description = displayDescription || narrativeSummary
 
   return (
-    <article
-      className={`m-card m-card-${memory.type}`}
-      onClick={() => onOpen(memory.id)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onOpen(memory.id)
-        }
-      }}
-    >
+    <article className={`m-card m-card-${memory.type}`}>
       {memory.thumb ? (
         <div className="m-card-thumb" style={{ background: memory.thumb }}>
           {memory.type === 'video' ? (
@@ -205,11 +177,13 @@ export function MemoryCard({ memory, onOpen }) {
         </div>
       ) : null}
       <div className="m-card-body">
-        <SourceChip source={sourceLabel} />
+        <SourceChip source={sourceLabel} onSelect={onSource ? () => onSource(memory.source) : undefined} />
         <h3 className={`m-card-title${isNote ? ' is-quote' : ''}`}>
-          {isNote ? '"' : ''}
-          {title}
-          {isNote ? '"' : ''}
+          <button type="button" className="m-card-open" onClick={() => onOpen(memory.id)}>
+            {isNote ? '"' : ''}
+            {title}
+            {isNote ? '"' : ''}
+          </button>
         </h3>
         {description && !isImage ? <p className="m-card-text">{description}</p> : null}
         <div className="m-card-meta">

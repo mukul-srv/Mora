@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { planCapture } from '../utils/planCapture'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 // The draft lives in the parent so closing or opening a duplicate never discards typed words.
 export default function JournalComposeModal({ items, draft, onDraftChange, onClose, onCancel, onSave, onOpenExisting }) {
@@ -8,37 +9,9 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
   const [notice, setNotice] = useState(null)
   const [saving, setSaving] = useState(false)
   const savingRef = useRef(false)
-  const [opener] = useState(() => document.activeElement)
   const dialogRef = useRef(null)
   const textRef = useRef(null)
-
-  useEffect(() => {
-    textRef.current?.focus()
-    return () => { if (opener?.isConnected) opener.focus() }
-  }, [opener])
-
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') return onClose()
-      if (event.key !== 'Tab') return
-
-      const focusable = [...dialogRef.current.querySelectorAll('button:not([disabled]), textarea, input')]
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      const outside = !dialogRef.current.contains(document.activeElement)
-
-      if (event.shiftKey && (outside || document.activeElement === first)) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && (outside || document.activeElement === last)) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  useFocusTrap(dialogRef, onClose, textRef)
 
   const canSave = text.trim().length > 0
 

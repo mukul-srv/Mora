@@ -1,10 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/mora-design.css'
-import './styles/shell-migration.css'
-import './styles/moodboard-migration.css'
-import './styles/itemdetail-migration.css'
-import './styles/timeline.css'
+import './assets/fonts/fonts.css'
 import App from './App.jsx'
 import { openStore, load, takeSnapshot } from './utils/storage'
 import { currentBackup } from './utils/exportMoraData'
@@ -15,7 +12,7 @@ openStore().then(() => {
   // Built before the first render, so it holds exactly what was loaded
   const items = load('mora_items', [])
   if (items.length) {
-    takeSnapshot(currentBackup({ items, sources: load('mora_sources'), flags: load('mora_flags') }), { daily: true })
+    takeSnapshot(currentBackup({ items, flags: load('mora_flags') }), { daily: true })
   }
   root.render(
     <StrictMode>

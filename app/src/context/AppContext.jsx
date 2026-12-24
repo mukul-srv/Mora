@@ -1,6 +1,4 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react'
-import { items as initialItems } from '../data/items'
-import { sources as initialSources } from '../data/sources'
 import { migrateItem, dedupeIds } from '../utils/migrateItem'
 import { initBridge } from '../utils/moraBridge'
 import { buildInterestClusters } from '../utils/buildInterestClusters'
@@ -22,13 +20,9 @@ const AppContext = createContext(null)
 
 export function AppProvider({ children }) {
   const [items, setItems] = useState(() => {
-    const loaded = load('mora_items', initialItems)
-    const arr = Array.isArray(loaded) ? loaded : initialItems
+    const loaded = load('mora_items', [])
+    const arr = Array.isArray(loaded) ? loaded : []
     return dedupeIds(arr.map(migrateItem).filter(Boolean))
-  })
-  const [sources, setSources] = useState(() => {
-    const loaded = load('mora_sources', initialSources)
-    return Array.isArray(loaded) ? loaded : initialSources
   })
   const [selectedItemId, setSelectedItemId] = useState(() => load('mora_selectedItemId', null))
   const [flags, setFlags] = useState(() => {
@@ -41,7 +35,7 @@ export function AppProvider({ children }) {
   useEffect(() => initBridge(setItems), [])
 
   useEffect(() => {
-    const setters = { mora_items: setItems, mora_sources: setSources, mora_flags: setFlags }
+    const setters = { mora_items: setItems, mora_flags: setFlags }
     return subscribeOtherTabs((key, value) => setters[key]?.(value))
   }, [])
 
@@ -100,17 +94,8 @@ export function AppProvider({ children }) {
       .catch(() => {})
   }, [keepItem])
   useEffect(() => { save('mora_items', items) }, [items])
-  useEffect(() => { save('mora_sources', sources) }, [sources])
   useEffect(() => { save('mora_selectedItemId', selectedItemId) }, [selectedItemId])
   useEffect(() => { save('mora_flags', flags) }, [flags])
-
-  const toggleSource = (id) => {
-    setSources(prev => prev.map(s =>
-      s.id === id
-        ? { ...s, status: s.status === 'connected' ? 'disconnected' : 'connected' }
-        : s
-    ))
-  }
 
   const toggleFlag = (id, key) => {
     setFlags(prev => ({
@@ -162,7 +147,7 @@ export function AppProvider({ children }) {
   )
 
   return (
-    <AppContext.Provider value={{ storageError, items, setItems, keepItem, sources, setSources, selectedItemId, setSelectedItemId, toggleSource, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
+    <AppContext.Provider value={{ storageError, items, setItems, keepItem, selectedItemId, setSelectedItemId, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
       {children}
     </AppContext.Provider>
   )

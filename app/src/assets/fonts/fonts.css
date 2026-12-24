@@ -1,0 +1,251 @@
+/* Self-hosted subset of the fonts Mora uses. Licences sit beside this file. */
+
+/* newsreader-latin-ext-opsz-normal */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./newsreader-latin-ext-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* newsreader-latin-opsz-normal */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./newsreader-latin-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* newsreader-latin-ext-opsz-italic */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./newsreader-latin-ext-opsz-italic.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* newsreader-latin-opsz-italic */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(./newsreader-latin-opsz-italic.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* inter-tight-latin-ext-wght-normal */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./inter-tight-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* inter-tight-latin-wght-normal */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./inter-tight-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Phosphor";
+  src: url("./Phosphor.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.ph {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: "Phosphor" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Enable Ligatures ================ */
+  letter-spacing: 0;
+  -webkit-font-feature-settings: "liga";
+  -moz-font-feature-settings: "liga=1";
+  -moz-font-feature-settings: "liga";
+  -ms-font-feature-settings: "liga" 1;
+  font-feature-settings: "liga";
+  -webkit-font-variant-ligatures: discretionary-ligatures;
+  font-variant-ligatures: discretionary-ligatures;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ph.ph-android-logo:before {
+  content: "\e008";
+}
+
+.ph.ph-archive:before {
+  content: "\e00c";
+}
+
+.ph.ph-arrow-left:before {
+  content: "\e058";
+}
+
+.ph.ph-arrow-right:before {
+  content: "\e06c";
+}
+
+.ph.ph-arrow-up-right:before {
+  content: "\e092";
+}
+
+.ph.ph-bookmark-simple:before {
+  content: "\e0ea";
+}
+
+.ph.ph-calendar-blank:before {
+  content: "\e10a";
+}
+
+.ph.ph-check-circle:before {
+  content: "\e184";
+}
+
+.ph.ph-dots-three:before {
+  content: "\e1fe";
+}
+
+.ph.ph-download-simple:before {
+  content: "\e20c";
+}
+
+.ph.ph-feather:before {
+  content: "\e9c0";
+}
+
+.ph.ph-gear-six:before {
+  content: "\e272";
+}
+
+.ph.ph-graph:before {
+  content: "\eb58";
+}
+
+.ph.ph-hash:before {
+  content: "\e2a2";
+}
+
+.ph.ph-hourglass-medium:before {
+  content: "\e2b8";
+}
+
+.ph.ph-image:before {
+  content: "\e2ca";
+}
+
+.ph.ph-link-simple:before {
+  content: "\e2e6";
+}
+
+.ph.ph-lock-simple:before {
+  content: "\e308";
+}
+
+.ph.ph-magnifying-glass:before {
+  content: "\e30c";
+}
+
+.ph.ph-music-notes:before {
+  content: "\e340";
+}
+
+.ph.ph-pencil-simple:before {
+  content: "\e3b4";
+}
+
+.ph.ph-play:before {
+  content: "\e3d0";
+}
+
+.ph.ph-puzzle-piece:before {
+  content: "\e596";
+}
+
+.ph.ph-stack:before {
+  content: "\e466";
+}
+
+.ph.ph-sun-horizon:before {
+  content: "\e5b6";
+}
+
+.ph.ph-trash:before {
+  content: "\e4a6";
+}
+
+.ph.ph-upload-simple:before {
+  content: "\e4c0";
+}
+
+.ph.ph-x:before {
+  content: "\e4f6";
+}
+
+.ph.ph-x-circle:before {
+  content: "\e4f8";
+}
+
+@font-face {
+  font-family: "Phosphor-Fill";
+  src: url("./Phosphor-Fill.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.ph-fill {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: "Phosphor-Fill" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Enable Ligatures ================ */
+  letter-spacing: 0;
+  -webkit-font-feature-settings: "liga";
+  -moz-font-feature-settings: "liga=1";
+  -moz-font-feature-settings: "liga";
+  -ms-font-feature-settings: "liga" 1;
+  font-feature-settings: "liga";
+  -webkit-font-variant-ligatures: discretionary-ligatures;
+  font-variant-ligatures: discretionary-ligatures;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ph-fill.ph-bookmark-simple:before {
+  content: "\e0ea";
+}
+
+.ph-fill.ph-check-circle:before {
+  content: "\e184";
+}
