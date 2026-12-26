@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { planCapture } from '../utils/planCapture'
+import { usesServerPreview } from '../utils/enrichCapturedItem'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 
 // The draft lives in the parent so closing or opening a duplicate never discards typed words.
@@ -79,7 +80,9 @@ export default function JournalComposeModal({ items, draft, onDraftChange, onClo
         ) : null}
 
         <footer className="m-compose-modal-foot">
-          <span className="m-compose-modal-meta">Kept locally. Never sent.</span>
+          <span className="m-compose-modal-meta">
+            {usesServerPreview() ? 'Kept locally. Links go to Mora’s server for a preview.' : 'Kept locally. Never sent.'}
+          </span>
           <div className="m-compose-modal-actions">
             <button type="button" className="m-btn m-btn-ghost" onClick={onCancel}>Cancel</button>
             <button type="button" className="m-btn m-btn-primary" onClick={handleSave} disabled={!canSave || saving}>

@@ -96,23 +96,28 @@ export function inferTitle(url, source, userTitle) {
 
   if (PLATFORM_FALLBACKS[source]) return PLATFORM_FALLBACKS[source]
 
-  // Try to derive from URL slug
-  const parsed = safeParseUrl(url)
-  if (parsed) {
-    const pathname = parsed.pathname
-    if (pathname && pathname !== '/') {
-      const lastSegment = pathname.split('/').filter(Boolean).pop()
-      if (lastSegment) {
-        if (/^[a-zA-Z0-9_-]{6,}$/.test(lastSegment)) {
-          return PLATFORM_FALLBACKS[source] || 'Saved Link'
-        }
-        const derived = decodeURIComponent(lastSegment).replace(/[-_]/g, ' ').trim()
-        if (derived.length > 0) return derived
-      }
-    }
-  }
+  return titleFromUrl(url)
+}
 
-  return 'Saved Link'
+const GENERIC_SEGMENTS = new Set(['index', 'watch', 'item', 'view', 'page', 'status', 'reel', 'track', 'post'])
+
+// The path's last wordy segment plus the host; ids are not words
+export function titleFromUrl(url) {
+  const parsed = safeParseUrl(url)
+  if (!parsed?.hostname) return 'Saved Link'
+  const host = parsed.hostname.replace(/^www\./, '')
+  for (const segment of parsed.pathname.split('/').filter(Boolean).reverse()) {
+    let text = segment
+    try { text = decodeURIComponent(segment) } catch { /* keep it encoded */ }
+    const words = text.replace(/\.[a-z0-9]{2,5}$/i, '').split(/[-_+\s]+/).filter(Boolean)
+    while (words.length > 1 && /\d/.test(words.at(-1)) && words.at(-1).length >= 6) words.pop()
+    const single = words.length === 1
+    if (single && (!/^\p{Lu}?\p{Ll}{2,}$/u.test(words[0]) || GENERIC_SEGMENTS.has(words[0].toLowerCase()))) continue
+    if (!words.some(word => /\p{L}{2,}/u.test(word))) continue
+    const phrase = words.join(' ').slice(0, 80)
+    return `${phrase[0].toUpperCase()}${phrase.slice(1)} · ${host}`
+  }
+  return host
 }
 
 export function normalizeTags(tagsInput) {

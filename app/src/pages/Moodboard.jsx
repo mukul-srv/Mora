@@ -21,7 +21,7 @@ import { groupByMood } from '../utils/groupByMood'
 export default function Moodboard() {
   const navigate = useNavigate()
   const { query } = useOutletContext()
-  const { items, flags, resurfacedItems, resurfacingSignals, personalRecallMoments } = useApp()
+  const { items, flags, resurfacedItems, resurfacingSignals, personalRecallMoments, addSamples, removeSamples } = useApp()
   const [filter, setFilter] = useState('all')
   const [sort, setSort] = useState('recent')
   const [activeTags, setActiveTags] = useState([])
@@ -165,9 +165,17 @@ export default function Moodboard() {
         </OnboardingHint>
       )}
 
+      {items.some(item => item.sample) && (
+        <p className="m-form-hint" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+          Some of these are samples.
+          <button type="button" className="m-btn m-btn-secondary" onClick={removeSamples}>Remove samples</button>
+        </p>
+      )}
+
       {memories.length === 0 ? (
         <div className="m-empty">
           <p>Nothing here yet. When you save something — a song, a quote, a half-formed idea — it’ll find a home in this room.</p>
+          <button type="button" className="m-btn m-btn-secondary" onClick={addSamples}>Explore with a sample library</button>
         </div>
       ) : filteredMemories.length === 0 ? (
         <div className="m-empty">

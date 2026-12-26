@@ -70,6 +70,9 @@ export function deduplicateCapture(existingItems, candidateItem) {
   const candidatePlatformId = getPlatformId(candidateItem);
 
   for (const item of existingItems) {
+    // A sample must not block the user's own save: removing samples would then lose it
+    if (item?.sample) continue
+
 
     // 1. externalId (strongest)
     if (candidateExternalId && item.externalId === candidateExternalId) {

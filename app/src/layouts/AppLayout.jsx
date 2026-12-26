@@ -7,11 +7,12 @@ import JournalComposeModal from '../components/JournalComposeModal'
 import FloatingCompanion from '../components/FloatingCompanion'
 import { useApp } from '../context/AppContext'
 import { logEvent } from '../utils/eventLogger'
+import { usesServerPreview } from '../utils/enrichCapturedItem'
 
 const EMPTY_DRAFT = { text: '', tags: '' }
 
 export default function AppLayout() {
-  const { items, keepItem, storageError } = useApp()
+  const { items, keepItem, enrichLater, storageError } = useApp()
   const navigate = useNavigate()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [query, setQuery] = useState('')
@@ -36,6 +37,7 @@ export default function AppLayout() {
     if (!await keepItem(entry.id, list => [entry, ...list])) return false
 
     logEvent(entry.id, 'save')
+    if (usesServerPreview()) enrichLater(entry)
     setDraft(EMPTY_DRAFT)
     setIsComposeOpen(false)
     setCaptureAck(true)
