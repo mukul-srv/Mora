@@ -13,6 +13,7 @@ import { getRecentReflections } from '../utils/getRecentReflections'
 import { buildFamiliarMemorySignals } from '../utils/buildFamiliarMemorySignals'
 import { buildPersonalRecallMoments } from '../utils/buildPersonalRecallMoments'
 import { buildMemoryStats } from '../utils/buildMemoryStats'
+import { enrichCapturedItem, applyPreview } from '../utils/enrichCapturedItem'
 import { deduplicateCapture } from '../utils/deduplicateCapture'
 import { load, save, hasStorageError, subscribeStorage, subscribeOtherTabs } from '../utils/storage'
 
@@ -47,9 +48,29 @@ export function AppProvider({ children }) {
     }
     const ok = await save('mora_items', add(current()))
     if (ok) setItems(add)
-    else save('mora_items', current().filter(item => item?.id !== id))
+    else save('mora_items', current().filter(item => ![].concat(id).includes(item?.id)))
     return ok
   }, [])
+
+  // Called after the save, never awaited by it
+  const enrichLater = useCallback((saved) => {
+    if (!saved.url) return
+    enrichCapturedItem(saved.url, saved).then(update => {
+      if (update) setItems(prev => prev.map(item => applyPreview(item, saved, update)))
+    }).catch(() => {})
+  }, [])
+
+  const addSamples = useCallback(async () => {
+    const { buildSampleItems } = await import('../data/sampleLibrary')
+    const samples = buildSampleItems()
+    return keepItem(samples.map(item => item.id), list => list.some(item => item?.sample) ? list : [...samples, ...list])
+  }, [keepItem])
+
+  const removeSamples = () => {
+    const ids = new Set(items.filter(item => item.sample).map(item => item.id))
+    setItems(prev => prev.filter(item => !item.sample))
+    setFlags(prev => Object.fromEntries(Object.entries(prev).filter(([id]) => !ids.has(id))))
+  }
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.__moraNativeAndroid) return
@@ -61,24 +82,7 @@ export function AppProvider({ children }) {
         // Report saved only once stored: the share queue drops the entry on 'saved'
         if (!await keepItem(moraItem.id, add)) return { status: 'failed' }
 
-        if (moraItem.url) {
-          import('../utils/enrichCapturedItem.js')
-            .then(({ enrichCapturedItem }) => enrichCapturedItem(moraItem.url, moraItem))
-            .then(enriched => {
-              if (!enriched) return
-              setItems(prev => prev.map(item =>
-                item.id === moraItem.id
-                  ? {
-                      ...item,
-                      ...enriched,
-                      metadata: { ...item.metadata, ...(enriched.metadata ?? {}) },
-                      updatedAt: Date.now(),
-                    }
-                  : item
-              ))
-            })
-            .catch(() => {})
-        }
+        enrichLater(moraItem)
 
         return { status: 'saved' }
       } catch {
@@ -92,7 +96,7 @@ export function AppProvider({ children }) {
         initCapacitorBridge(onMobileShareItem)
       })
       .catch(() => {})
-  }, [keepItem])
+  }, [keepItem, enrichLater])
   useEffect(() => { save('mora_items', items) }, [items])
   useEffect(() => { save('mora_selectedItemId', selectedItemId) }, [selectedItemId])
   useEffect(() => { save('mora_flags', flags) }, [flags])
@@ -106,7 +110,8 @@ export function AppProvider({ children }) {
 
   const updateItem = (id, data) => {
     setItems(prev => prev.map(item =>
-      item.id === id ? { ...item, ...data } : item
+      // A sample the user changes is theirs: Remove samples leaves it
+      item.id === id ? { ...item, ...data, ...(item.sample && { sample: false }) } : item
     ))
   }
 
@@ -147,7 +152,7 @@ export function AppProvider({ children }) {
   )
 
   return (
-    <AppContext.Provider value={{ storageError, items, setItems, keepItem, selectedItemId, setSelectedItemId, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
+    <AppContext.Provider value={{ storageError, items, setItems, keepItem, enrichLater, addSamples, removeSamples, selectedItemId, setSelectedItemId, flags, setFlags, toggleFlag, updateItem, deleteItem, interestClusters, timelineGroups, behaviorSignals, recentlyRelevant, resurfacedItems, resurfacingSignals, memoryStats, memoryInsights, upcomingMemoryEvents, recentReflections, familiarMemorySignals, personalRecallMoments }}>
       {children}
     </AppContext.Provider>
   )

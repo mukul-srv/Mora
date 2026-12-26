@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import { downloadBackup, currentBackup } from '../utils/exportMoraData'
 import { importMoraData } from '../utils/importMoraData'
 import { save, takeSnapshot } from '../utils/storage'
+import { usesServerPreview } from '../utils/enrichCapturedItem'
 import EarlierCopies from '../components/EarlierCopies'
 import { dedupeIds } from '../utils/migrateItem'
 
@@ -82,6 +83,7 @@ export default function Settings() {
     <div className="m-compose-page">
       <p className="m-compose-page-sub" style={{ marginTop: 24 }}>
         Your memories stay on this device. Keep a copy of your own.
+        {usesServerPreview() && ' When you save a link, its address is sent to Mora’s server to fetch a title and image.'}
       </p>
 
       {/* Data Management Section */}

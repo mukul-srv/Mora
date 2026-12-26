@@ -4,7 +4,7 @@
   <img src="mora_banner.svg" alt="Mora" width="800">
 </p>
 
-Mora is a calm, local-first memory companion. It keeps the links, notes and passing thoughts you want nearby, and brings them back when they matter. Your memories stay on your device: there is no account and no server. Saving a link can fetch that page's title and image.
+Mora is a calm, local-first memory companion. It keeps the links, notes and passing thoughts you want nearby, and brings them back when they matter. Your memories stay on your device and there is no account. Saving a link fetches that page's title, description and image: the web app sends the link to Mora's preview function (`api/preview.mjs`), which keeps no database; the Android app fetches the page itself.
 
 ## Ways in
 
@@ -34,6 +34,10 @@ npm run lint
 npm run build
 npm run test:e2e  # after a build; first run: npx playwright install chromium
 ```
+
+### Deploy
+
+Run `vercel deploy` from the repository root. `vercel.json` builds `app/` and serves `api/` as functions.
 
 ### Android
 

@@ -1,4 +1,7 @@
+import { inferTitle } from './normalizeCapture.js'
+
 const TIMEOUT_MS = 6000
+const PREVIEW_TIMEOUT_MS = 8000 // the server gives up at 6 s
 const MAX_BYTES = 60 * 1024  // 60KB covers <head> for most sites
 
 const PLACEHOLDER_TITLES = new Set([
@@ -139,7 +142,68 @@ function extractInstagramMeta(html, url) {
   }
 }
 
-// Web builds get CORS failures here and keep the placeholder title; no broad host permissions by design.
+// Native fetches the page itself; browsers are stopped by CORS and ask Mora's server.
+export function usesServerPreview() {
+  if (typeof window === 'undefined') return false
+  return !(window.__moraNativeAndroid || window.Capacitor?.isNativePlatform?.() || window.location?.protocol === 'capacitor:')
+}
+
+async function serverMeta(url) {
+  const response = await fetch(`/api/preview?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS) })
+  if (!response.ok) return null
+  const data = await response.json()
+  return { title: data.title, description: data.description, thumbnail: data.image, siteName: data.siteName }
+}
+
+// Only fields still as they were at save time are filled, so nothing the user changed meanwhile is lost.
+export function applyPreview(item, saved, update) {
+  if (item.id !== saved.id || item.url !== saved.url) return item
+  const next = { ...item, metadata: { ...item.metadata } }
+  for (const key of ['title', 'description', 'thumbnail']) {
+    if (update[key] && (item[key] ?? '') === (saved[key] ?? '')) {
+      next[key] = update[key]
+      if (key !== 'title') next.metadata[key] = update[key]
+    }
+  }
+  if (update.metadata?.siteName) next.metadata.siteName = update.metadata.siteName
+  return next
+}
+
+async function pageMeta(url) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+
+  let response
+  try {
+    response = await fetch(url, { signal: controller.signal })
+  } catch {
+    clearTimeout(timer)
+    return null
+  }
+  clearTimeout(timer)
+
+  if (!response.ok) return null
+
+  // response.text() is reliably implemented by Capacitor's fetch polyfill.
+  // The streaming ReadableStream path fails on Capacitor because value chunks
+  // may not be Uint8Array, causing value.byteLength to be undefined/NaN and
+  // silently breaking the read loop before any HTML is collected.
+  const full = await response.text()
+  const headEnd = full.indexOf('</head>')
+  const html = headEnd > 0 && headEnd < MAX_BYTES
+    ? full.slice(0, headEnd + 7)
+    : full.slice(0, MAX_BYTES)
+
+  const og = parseOg(html)
+
+  let meta = og
+  if (!og.title && !og.description && !og.thumbnail && isInstagramUrl(url)) {
+    meta = extractInstagramMeta(html, url)
+  }
+
+  return meta
+}
+
 /**
  * Fetch OG metadata for a URL, return a partial item update or null.
  * Never throws. Returns null on any failure or when nothing useful found.
@@ -153,42 +217,17 @@ export async function enrichCapturedItem(url, existingItem = {}) {
   if (!isValidUrl(url)) return null
 
   try {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-
-    let response
-    try {
-      response = await fetch(url, { signal: controller.signal })
-    } catch {
-      clearTimeout(timer)
-      return null
-    }
-    clearTimeout(timer)
-
-    if (!response.ok) return null
-
-    // response.text() is reliably implemented by Capacitor's fetch polyfill.
-    // The streaming ReadableStream path fails on Capacitor because value chunks
-    // may not be Uint8Array, causing value.byteLength to be undefined/NaN and
-    // silently breaking the read loop before any HTML is collected.
-    const full = await response.text()
-    const headEnd = full.indexOf('</head>')
-    const html = headEnd > 0 && headEnd < MAX_BYTES
-      ? full.slice(0, headEnd + 7)
-      : full.slice(0, MAX_BYTES)
-
-    const og = parseOg(html)
-
-    let meta = og
-    if (!og.title && !og.description && !og.thumbnail && isInstagramUrl(url)) {
-      meta = extractInstagramMeta(html, url)
-    }
+    const meta = usesServerPreview() ? await serverMeta(url) : await pageMeta(url)
+    if (!meta) return null
 
     const update = {}
 
     const curTitle = existingItem.title?.trim() ?? ''
-    if (meta.title && (!curTitle || PLACEHOLDER_TITLES.has(curTitle))) {
-      update.title = meta.title
+    // A preview title that is only a site name says less than the placeholder
+    const title = meta.title && inferTitle(url, existingItem.source, meta.title) === meta.title.trim() ? meta.title : null
+    const isAuto = !curTitle || PLACEHOLDER_TITLES.has(curTitle) || curTitle === inferTitle(url, existingItem.source)
+    if (title && isAuto) {
+      update.title = title
     }
 
     if (meta.description && !existingItem.description?.trim()) {
@@ -199,6 +238,8 @@ export async function enrichCapturedItem(url, existingItem = {}) {
       update.thumbnail = meta.thumbnail
       update.metadata = { thumbnail: meta.thumbnail }
     }
+
+    if (meta.siteName) update.metadata = { ...update.metadata, siteName: meta.siteName }
 
     return Object.keys(update).length > 0 ? update : null
   } catch (err) {
